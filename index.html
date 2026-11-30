@@ -832,22 +832,73 @@ body{
   .pc-dots button.active{background:#fff;width:26px;border-radius:6px}
 
   /* 4. 商品列表改多列 Grid */
-  #results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start;margin-top:8px}
+  #results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;margin-top:8px}
   #results>.card{margin-bottom:0;height:100%;display:flex;flex-direction:column}
   #results>.card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.14)}
   [data-theme="dark"] #results>.card:hover{box-shadow:0 12px 32px rgba(0,0,0,.5)}
   #results>.empty,#results>.load-more{grid-column:1/-1}
   #results .card-img-wrap{aspect-ratio:16/10;min-height:0}
-  /* 卡片内部对齐：信息区自然伸展，把复制按钮推到底部对齐 */
-  #results>.card>.section:last-of-type{margin-bottom:12px}
-  #results .copy-bar{margin-top:auto}
-  #results .copy-btn{padding:11px 4px;font-size:14px}
   #results .sn-text{font-size:21px}
   #results .info-value{word-break:break-word}
-  #results .link-row{white-space:normal;line-height:1.6}
+
+  /* --- 优化3：克重信息块统一浅灰底 + 左侧色条 --- */
+  #results>.card>.section{
+    background:#f8fafc!important;border:1px solid #e5e7eb;border-radius:8px;
+    border-left:3px solid #3b82f6;padding:12px 14px;margin-bottom:10px;
+  }
+  #results>.card>.section.fleece{
+    background:#f8fafc!important;border-left-color:#f59e0b;
+  }
+  [data-theme="dark"] #results>.card>.section,
+  [data-theme="dark"] #results>.card>.section.fleece{background:#1c2430!important;border-color:#334155}
+
+  /* --- 优化2：网盘链接紧凑展示 --- */
+  #results .link-row{display:none!important}           /* 隐藏冗长 PC 原链接 */
+  #results .pc-link-row{
+    display:flex!important;align-items:center;justify-content:space-between;gap:8px;
+    margin-top:10px;padding:7px 10px;background:#fff;border:1px solid #e5e7eb;border-radius:6px;
+  }
+  [data-theme="dark"] #results .pc-link-row{background:#232b38;border-color:#334155}
+  #results .pc-link-label{font-size:12px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  [data-theme="dark"] #results .pc-link-label{color:#cbd5e1}
+  #results .pc-link-acts{display:flex;gap:6px;flex-shrink:0}
+  #results .pc-link-btn{
+    padding:4px 10px;border:1px solid #e5e7eb;border-radius:5px;background:#f3f4f6;
+    color:#374151;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;
+    transition:background .18s,color .18s;white-space:nowrap;
+  }
+  #results .pc-link-btn:hover{background:#e5e7eb;color:#111827}
+  [data-theme="dark"] #results .pc-link-btn{background:#334155;border-color:#475569;color:#e2e8f0}
+  [data-theme="dark"] #results .pc-link-btn:hover{background:#475569}
+
+  /* --- 优化1+4：底部按钮去色降噪 + 严格对齐 --- */
+  #results .copy-bar{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:12px}
+  #results .copy-btn{
+    padding:0 6px;height:38px;line-height:38px;border-radius:6px;font-size:13px;font-weight:600;
+    background:#f3f4f6;color:#374151;border:1px solid #e5e7eb;transition:background .18s,color .18s,border-color .18s;
+  }
+  #results .copy-btn:hover{background:#e5e7eb;color:#111827;border-color:#d1d5db}
+  #results .copy-btn.copy-all{background:#1f2937;color:#fff;border-color:#1f2937}
+  #results .copy-btn.copy-all:hover{background:#111827;color:#fff}
+  [data-theme="dark"] #results .copy-btn{background:#334155;border-color:#475569;color:#e2e8f0}
+  [data-theme="dark"] #results .copy-btn:hover{background:#475569}
+  [data-theme="dark"] #results .copy-btn.copy-all{background:#3b82f6;border-color:#3b82f6;color:#fff}
+  [data-theme="dark"] #results .copy-btn.copy-all:hover{background:#2563eb}
+  /* 详情页入口按钮也去色：统一浅灰 */
+  #results>.card>div[style*="display:flex"]{display:flex;gap:8px;margin-top:10px}
+  #results>.card>div[style*="display:flex"]>a{
+    flex:1;padding:0 8px;height:36px;line-height:36px;text-align:center;border-radius:6px;
+    background:#f3f4f6!important;color:#374151!important;border:1px solid #e5e7eb;
+    font-size:13px;font-weight:600;text-decoration:none;transition:background .18s;
+  }
+  #results>.card>div[style*="display:flex"]>a:hover{background:#e5e7eb!important;color:#111827!important}
+  [data-theme="dark"] #results>.card>div[style*="display:flex"]>a{background:#334155!important;color:#e2e8f0!important;border-color:#475569}
+
   /* 加载更多按钮居中、跨列 */
   #results>.load-more{max-width:420px}
 }
+/* 手机端：PC 紧凑链接行默认隐藏（不写进手机媒体查询，保证零改动） */
+.pc-link-row{display:none}
 @media(min-width:1441px){
   #results{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
 }
@@ -1762,7 +1813,15 @@ function doClear(){
 function urlRow(sec){
   if(!sec.url)return '';
   var full=secLink(sec);
-  return '<div class="link-row">💾 <a href="'+esc(full)+'" target="_blank">'+esc(full)+'</a> <span class="pwd-tag">提取码:'+(sec.pwd||'')+'</span></div>';
+  var pwd=sec.pwd||'';
+  // PC 紧凑链接行（默认 display:none，仅 ≥1024px 显示；手机端仍是上面的原版）
+  var pc='<div class="pc-link-row">'+
+    '<span class="pc-link-label">💾 百度网盘'+(pwd?' · 提取码 '+pwd:'')+'</span>'+
+    '<span class="pc-link-acts">'+
+      '<button class="pc-link-btn" data-url="'+esc(full)+'" onclick="window._pcCopyUrl(this)">复制</button>'+
+      '<a class="pc-link-btn" href="'+esc(full)+'" target="_blank">打开</a>'+
+    '</span></div>';
+  return '<div class="link-row">💾 <a href="'+esc(full)+'" target="_blank">'+esc(full)+'</a> <span class="pwd-tag">提取码:'+pwd+'</span></div>'+pc;
 }
 
 function detailBtn(sec){
@@ -2417,6 +2476,15 @@ function showContactCard(){
     '</div>';
   document.body.appendChild(ov);
 }
+
+// PC 链接行「复制」：直接复制该网盘链接，轻量不弹框
+window._pcCopyUrl=function(btn){
+  var url=btn.getAttribute('data-url')||'';
+  var done=function(){btn.textContent='已复制';setTimeout(function(){btn.textContent='复制'},1500)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done).catch(function(){_fallbackCopy(url);done()});
+  }else{_fallbackCopy(url);done()}
+};
 
 window._copyText=function(text){
   if(navigator.clipboard&&navigator.clipboard.writeText){
