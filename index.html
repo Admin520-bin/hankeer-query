@@ -691,13 +691,26 @@ body{
     color:#222;user-select:none;box-sizing:border-box;z-index:100;
   }
   #hankeer-pc-rack *{box-sizing:border-box}
+  /* 展厅射灯：顶部暖白顶光，从上方照亮挂衣杆与裤子 */
+  #hankeer-pc-rack::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:58%;pointer-events:none;z-index:1;
+    background:radial-gradient(ellipse 46% 100% at 50% -8%,rgba(255,250,235,.92) 0%,rgba(255,250,238,.5) 32%,rgba(255,248,232,0) 78%);
+  }
   .rack-header{display:flex;justify-content:space-between;align-items:center;padding:26px 56px;z-index:20}
   .rack-nav-link{font-size:13px;letter-spacing:2px;color:#666;cursor:pointer;transition:color .2s}
   .rack-nav-link:hover{color:#111}
   .rack-brand{text-align:center}
   .rack-brand-en{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:30px;color:#1a1a1a;line-height:1.05}
   .rack-brand-cn{font-size:12px;letter-spacing:6px;color:#777;margin-top:4px}
-  .rack-stage{position:relative;flex:1;width:100%;max-width:1520px;margin:0 auto;display:flex;justify-content:center;align-items:flex-start}
+  .rack-stage{
+    position:relative;flex:1;width:100%;max-width:1520px;margin:0 auto;display:flex;justify-content:center;align-items:flex-start;
+    perspective:1400px;transform-style:preserve-3d;
+  }
+  /* 地面柔和椭圆暗影：让整排裤子有落地感 */
+  .rack-stage::after{
+    content:"";position:absolute;left:8%;right:8%;bottom:1%;height:80px;pointer-events:none;z-index:1;
+    background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.13) 0%,rgba(0,0,0,.05) 42%,rgba(0,0,0,0) 74%);
+  }
   .rack-rod{
     position:absolute;top:9%;left:5%;right:5%;height:12px;
     background:linear-gradient(180deg,#fafafa 0%,#cccccc 32%,#7f7f7f 72%,#dcdcdc 100%);
@@ -709,11 +722,11 @@ body{
   }
   .rack-rod::before{left:-8px}
   .rack-rod::after{right:-8px}
-  .rack-items{position:relative;width:100%;height:100%;z-index:5}
+  .rack-items{position:relative;width:100%;height:100%;z-index:5;transform-style:preserve-3d}
   .pant-item{
     position:absolute;top:calc(9% + 2px);left:50%;width:110px;margin-left:-55px;
     display:flex;flex-direction:column;align-items:center;cursor:pointer;
-    will-change:transform;
+    will-change:transform;transform-style:preserve-3d;
   }
   .pant-hanger{position:relative;width:110px;height:34px;display:flex;flex-direction:column;align-items:center}
   .hanger-hook{width:14px;height:22px;border:3px solid #969696;border-bottom:none;border-radius:10px 10px 0 0;margin-top:-10px;box-shadow:inset 0 1px 2px rgba(255,255,255,.6)}
@@ -727,15 +740,16 @@ body{
   .pant-body-wrap{width:300px;height:500px;margin-top:-4px;display:flex;justify-content:center;align-items:flex-start;transform-origin:50% 0%;will-change:transform,filter}
   .pant-body-wrap img{width:100%;height:100%;object-fit:contain;object-position:top center;pointer-events:none;display:block}
   .pant-info{
-    position:absolute;top:546px;left:50%;transform:translateX(-50%) translateY(8px);white-space:nowrap;
-    opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s ease;
+    position:absolute;top:546px;left:50%;transform:translate3d(-50%,8px,0);white-space:nowrap;
+    opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s ease,top .3s ease;
     background:rgba(255,255,255,.94);padding:7px 18px;border-radius:999px;
     box-shadow:0 8px 22px rgba(0,0,0,.09);border:1px solid rgba(0,0,0,.06);
   }
-  .pant-item.is-active .pant-info{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* 选中时胶囊跟随裤身向前弹出，并下移到放大后的裤脚下方 */
+  .pant-item.is-active .pant-info{opacity:1;top:613px;transform:translate3d(-50%,0,95px)}
   .pant-code{font-weight:700;font-size:14px;color:#111;margin-right:6px}
   .pant-name{font-size:12px;color:#555}
-  .rack-footer{display:flex;flex-direction:column;align-items:center;padding-bottom:30px;z-index:20}
+  .rack-footer{display:flex;flex-direction:column;align-items:center;padding-bottom:12px;z-index:20}
   .rack-cta-btn{
     padding:10px 30px;border-radius:999px;border:1px solid #d4d0c5;background:#fff;color:#222;
     font-size:13px;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.05);transition:all .25s ease;
@@ -2604,7 +2618,10 @@ function _fallbackCopy(text){
       '<div class="pant-info"><span class="pant-code">'+pant.id+'</span><span class="pant-name">'+pant.title+'</span></div>';
     var node={el:el,hanger:el.querySelector('.pant-hanger'),body:el.querySelector('.pant-body-wrap'),
       baseX:(i-centerIndex)*spacing,x:(i-centerIndex)*spacing,vx:0,
-      scale:.94,vScale:0,swing:0,vSwing:0};
+      scale:.94,vScale:0,swing:0,vSwing:0,
+      rotY:-42,vRotY:0,   // 默认侧挂角度（绕世界 Y 轴）
+      z:0,vZ:0,           // Z 轴纵深：悬停向前弹出 / 其他向后退
+      focus:0,vFocus:0};  // 光影焦点：-1 其他 / 0 默认侧挂 / 1 选中转正
     // 去黑底 + 裁透明边，让裤腰贴合夹子
     var pic=el.querySelector('.pant-body-wrap img');
     if(pic.complete&&pic.naturalWidth){processRackImage(pic,pant.img)}
@@ -2631,16 +2648,21 @@ function _fallbackCopy(text){
   });
 
   function clamp(v,min,max){return v<min?min:(v>max?max:v)}
+  function lerp(a,b,t){return a+(b-a)*t}
 
   function tick(){
     nodes.forEach(function(n,i){
-      var targetX=n.baseX,targetScale=.94,zIndex=10+i;
+      var targetX=n.baseX,targetScale=.94,targetRotY=-42,targetZ=0,targetFocus=0,zIndex=10+i;
       if(activeIndex!==-1){
         var dist=i-activeIndex;
-        if(dist===0){targetScale=1.08;zIndex=50}
-        else{
+        if(dist===0){
+          // 抽出来看：向前弹出、放大、转正、打亮
+          targetScale=1.12;targetRotY=0;targetZ=90;targetFocus=1;zIndex=60;
+        }else{
+          // 其余裤子后退、压暗、更侧，拉开前后层次
           var dir=dist>0?1:-1,pushForce=115/Math.pow(Math.abs(dist),.55);
-          targetX=n.baseX+dir*pushForce;targetScale=.9;zIndex=20-Math.abs(dist);
+          targetX=n.baseX+dir*pushForce;
+          targetScale=.9;targetRotY=-46;targetZ=-30;targetFocus=-1;zIndex=20-Math.abs(dist);
         }
       }
       n.vx=(n.vx+(targetX-n.x)*.11)*.76;n.x+=n.vx;
@@ -2648,14 +2670,33 @@ function _fallbackCopy(text){
       var targetSwing=clamp(-n.vx*.35,-MAX_SWING,MAX_SWING);
       n.vSwing=(n.vSwing+(targetSwing-n.swing)*.08)*.84;n.swing+=n.vSwing;
       n.swing=clamp(n.swing,-MAX_SWING,MAX_SWING);
-      n.vScale=(n.vScale+(targetScale-n.scale)*.12)*.76;n.scale+=n.vScale;
-      var shadowBlur=i===activeIndex?24:14;
+      n.vScale=(n.vScale+(targetScale-n.scale)*.1)*.7;n.scale+=n.vScale;
+      n.vRotY=(n.vRotY+(targetRotY-n.rotY)*.1)*.68;n.rotY+=n.vRotY;
+      n.vZ=(n.vZ+(targetZ-n.z)*.09)*.68;n.z+=n.vZ;
+      n.vFocus=(n.vFocus+(targetFocus-n.focus)*.1)*.75;n.focus+=n.vFocus;
+
+      // 光影插值：focus -1(其他) / 0(默认侧挂) / 1(选中转正)
+      var f=n.focus,neg=clamp(-f,0,1),pos=clamp(f,0,1);
+      var brightness=f<0?lerp(.94,.78,neg):lerp(.94,1.03,pos);
+      var contrast=f>0?lerp(1.06,1.02,pos):1.06;
+      // 近阴影模拟布料厚度；远阴影模拟墙面投影，选中时同步拉大变柔
+      var nOff=f<0?lerp(6,4,neg):lerp(6,8,pos);
+      var nBlur=f<0?lerp(4,3,neg):lerp(4,5,pos);
+      var nAlpha=f<0?lerp(.22,.16,neg):lerp(.22,.26,pos);
+      var fX=f<0?lerp(18,12,neg):lerp(18,28,pos);
+      var fY=f<0?lerp(26,18,neg):lerp(26,44,pos);
+      var fBlur=f<0?lerp(24,18,neg):lerp(24,40,pos);
+      var fAlpha=f<0?lerp(.14,.09,neg):lerp(.14,.20,pos);
+
       n.el.style.zIndex=zIndex;
       // 整条（含挂钩）只沿铁杆水平滑动，无旋转
       n.el.style.transform='translate3d('+n.x.toFixed(2)+'px,0,0)';
-      // 只有裤身绕顶部夹子轻微摆动，挂钩不缩放、不旋转，始终挂死在铁杆上
-      n.body.style.transform='rotate('+n.swing.toFixed(2)+'deg) scale('+n.scale.toFixed(3)+')';
-      n.body.style.filter='drop-shadow(0 14px '+shadowBlur+'px rgba(0,0,0,.2))';
+      // 裤身：Z 轴弹出 → 侧挂 → 轻微摆动 → 缩放；挂钩不参与任何 3D 变换
+      n.body.style.transform='translateZ('+n.z.toFixed(1)+'px) rotateY('+n.rotY.toFixed(2)+'deg) rotate('+n.swing.toFixed(2)+'deg) scale('+n.scale.toFixed(3)+')';
+      // 双层投影 + 受光：侧挂 contrast(1.06) 微暗，转正 brightness(1.03) contrast(1.02)
+      n.body.style.filter='brightness('+brightness.toFixed(3)+') contrast('+contrast.toFixed(3)+') '+
+        'drop-shadow('+nOff.toFixed(1)+'px '+nOff.toFixed(1)+'px '+nBlur.toFixed(1)+'px rgba(0,0,0,'+nAlpha.toFixed(3)+')) '+
+        'drop-shadow('+fX.toFixed(1)+'px '+fY.toFixed(1)+'px '+fBlur.toFixed(1)+'px rgba(0,0,0,'+fAlpha.toFixed(3)+'))';
     });
     requestAnimationFrame(tick);
   }
