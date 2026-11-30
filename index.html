@@ -680,6 +680,72 @@ body{
    ============================================================ */
 .pc-topnav,.pc-banner{display:none!important}
 
+/* ===== PC 物理挂裤架首屏（手机端完全隐藏） ===== */
+#hankeer-pc-rack{display:none}
+@media(min-width:1024px){
+  #hankeer-pc-rack{
+    display:flex;flex-direction:column;justify-content:space-between;position:relative;
+    width:100%;height:100vh;min-height:700px;max-height:940px;
+    background:radial-gradient(circle at 50% 32%,#fbfaf7 0%,#ece9e1 100%);
+    overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+    color:#222;user-select:none;box-sizing:border-box;z-index:100;
+  }
+  #hankeer-pc-rack *{box-sizing:border-box}
+  .rack-header{display:flex;justify-content:space-between;align-items:center;padding:26px 56px;z-index:20}
+  .rack-nav-link{font-size:13px;letter-spacing:2px;color:#666;cursor:pointer;transition:color .2s}
+  .rack-nav-link:hover{color:#111}
+  .rack-brand{text-align:center}
+  .rack-brand-en{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:30px;color:#1a1a1a;line-height:1.05}
+  .rack-brand-cn{font-size:12px;letter-spacing:6px;color:#777;margin-top:4px}
+  .rack-stage{position:relative;flex:1;width:100%;max-width:1520px;margin:0 auto;display:flex;justify-content:center;align-items:flex-start}
+  .rack-rod{
+    position:absolute;top:13%;left:5%;right:5%;height:12px;
+    background:linear-gradient(180deg,#fafafa 0%,#cccccc 32%,#7f7f7f 72%,#dcdcdc 100%);
+    border-radius:6px;box-shadow:0 10px 18px rgba(0,0,0,.14);z-index:2;
+  }
+  .rack-rod::before,.rack-rod::after{
+    content:"";position:absolute;top:-13px;width:16px;height:38px;
+    background:linear-gradient(90deg,#a8a8a8,#f2f2f2,#7a7a7a);border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.2);
+  }
+  .rack-rod::before{left:-8px}
+  .rack-rod::after{right:-8px}
+  .rack-items{position:relative;width:100%;height:100%;z-index:5}
+  .pant-item{
+    position:absolute;top:calc(13% + 2px);left:50%;width:110px;margin-left:-55px;
+    display:flex;flex-direction:column;align-items:center;cursor:pointer;
+    transform-origin:50% 0%;will-change:transform;
+  }
+  .pant-hanger{position:relative;width:110px;height:34px;display:flex;flex-direction:column;align-items:center;transform-origin:center top;will-change:transform}
+  .hanger-hook{width:14px;height:22px;border:3px solid #969696;border-bottom:none;border-radius:10px 10px 0 0;margin-top:-10px;box-shadow:inset 0 1px 2px rgba(255,255,255,.6)}
+  .hanger-bar{width:96px;height:6px;background:linear-gradient(180deg,#dcc8aa,#a68b64);border-radius:3px;position:relative;box-shadow:0 2px 5px rgba(0,0,0,.22)}
+  .hanger-bar::before,.hanger-bar::after{
+    content:"";position:absolute;top:4px;width:9px;height:13px;
+    background:linear-gradient(90deg,#6e6e6e,#d8d8d8,#5c5c5c);border-radius:2px;box-shadow:0 2px 3px rgba(0,0,0,.25);
+  }
+  .hanger-bar::before{left:11px}
+  .hanger-bar::after{right:11px}
+  .pant-body-wrap{width:260px;height:430px;margin-top:-4px;display:flex;justify-content:center;align-items:flex-start;transform-origin:50% 0%;will-change:transform,filter}
+  .pant-body-wrap img{width:100%;height:100%;object-fit:contain;object-position:top center;pointer-events:none;display:block}
+  .pant-info{
+    position:absolute;top:448px;left:50%;transform:translateX(-50%) translateY(8px);white-space:nowrap;
+    opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s ease;
+    background:rgba(255,255,255,.94);padding:7px 18px;border-radius:999px;
+    box-shadow:0 8px 22px rgba(0,0,0,.09);border:1px solid rgba(0,0,0,.06);
+  }
+  .pant-item.is-active .pant-info{opacity:1;transform:translateX(-50%) translateY(0)}
+  .pant-code{font-weight:700;font-size:14px;color:#111;margin-right:6px}
+  .pant-name{font-size:12px;color:#555}
+  .rack-footer{display:flex;flex-direction:column;align-items:center;padding-bottom:30px;z-index:20}
+  .rack-cta-btn{
+    padding:10px 30px;border-radius:999px;border:1px solid #d4d0c5;background:#fff;color:#222;
+    font-size:13px;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.05);transition:all .25s ease;
+  }
+  .rack-cta-btn:hover{background:#1a1a1a;color:#fff;border-color:#1a1a1a;transform:translateY(-2px)}
+  /* 首屏在视野内时隐藏吸顶导航，滚过后显示 */
+  body.rack-inview .pc-topnav{transform:translateY(-100%);pointer-events:none}
+  .pc-topnav{transition:transform .3s ease}
+}
+
 @media(min-width:1024px){
   /* 1. 解除窄屏限制：宽屏自适应 */
   body{max-width:none;width:100%}
@@ -789,6 +855,25 @@ body{
 </head>
 <body>
 
+<!-- ===== PC 物理挂裤架首屏（手机端 display:none，完全不占空间） ===== -->
+<section id="hankeer-pc-rack">
+  <header class="rack-header">
+    <div class="rack-nav-link" onclick="window._rackScroll()">全部款式</div>
+    <div class="rack-brand">
+      <div class="rack-brand-en">Hankeer</div>
+      <div class="rack-brand-cn">瀚客尔裤装选款中心</div>
+    </div>
+    <div class="rack-nav-link" onclick="window._rackScroll()">款号查询</div>
+  </header>
+  <div class="rack-stage">
+    <div class="rack-rod"></div>
+    <div class="rack-items" id="rackItemsContainer"></div>
+  </div>
+  <footer class="rack-footer">
+    <button class="rack-cta-btn" onclick="window._rackScroll()">浏览全部款式 ↓</button>
+  </footer>
+</section>
+
 <!-- ===== PC 专属顶部导航（手机端 display:none，不占空间） ===== -->
 <div class="pc-topnav" id="pcTopnav">
   <div class="pc-brand">🔍 瀚客尔<span>查询器</span></div>
@@ -896,6 +981,26 @@ var PC_BANNERS=[
   {img:'images/banner-1.jpg', title:'瀚客尔 26 秋冬新款', sub:'加绒系列上新 · 全品类一键查询', link:'#top'},
   {img:'images/banner-2.jpg', title:'冬季加绒款全系列', sub:'常规 / 加绒规格齐全 · 点击直达详情', link:'#top'},
   {img:'images/banner-3.jpg', title:'快速查款 · 一键复制', sub:'款号 / 关键词 / 拼音首字母搜索', link:'#top'}
+];
+
+/* ============================================================
+   ★ PC 挂裤架首屏配置（10 条主推裤，改这里即可换款/换图）★
+   id    : 展示款号
+   title : 展示卖点
+   img   : 图片路径（透明底 PNG 效果最好，放 dist/rack-images/）
+   sn    : 点击后联动搜索的款号（对应查询器里的真实款号）
+   ============================================================ */
+var RACK_PANTS=[
+  {id:'款01',title:'深炭灰小标直筒休闲裤',img:'rack-images/rack-01.png',sn:'1125'},
+  {id:'款02',title:'米卡其垂感直筒长裤',  img:'rack-images/rack-02.png',sn:'CZS-01'},
+  {id:'款03',title:'深灰机能解构工装裤',  img:'rack-images/rack-03.png',sn:'3001'},
+  {id:'款04',title:'浅花灰抽绳直筒卫裤',  img:'rack-images/rack-04.png',sn:'2501'},
+  {id:'款05',title:'灰绿重磅束脚卫裤',    img:'rack-images/rack-05.png',sn:'677'},
+  {id:'款06',title:'纯黑垂感直筒休闲裤',  img:'rack-images/rack-06.png',sn:'2513'},
+  {id:'款07',title:'浅米白重磅直筒卫裤',  img:'rack-images/rack-07.png',sn:'2501'},
+  {id:'款08',title:'深紫机能解构工装裤',  img:'rack-images/rack-08.png',sn:'3001'},
+  {id:'款09',title:'浅灰宽抽绳直筒卫裤',  img:'rack-images/rack-09.png',sn:'557'},
+  {id:'款10',title:'浅燕麦灰直筒垂感卫裤',img:'rack-images/rack-10.png',sn:'X240'}
 ];
 
 var B64="W3sic24iOiAiNTA5IiwgInJlZ3VsYXIiOiB7Im5hbWUiOiBudWxsLCAiY29sb3JzIjogIum7keiJsiDmtYXngbAg5rex54GwIOWNoeWFtiIsICJzaXplcyI6ICJTLTVYTCIsICJmYWJyaWMiOiAiOTLogZrpha/nuqTnu7Q45rCo57q2IiwgInByaWNlIjogIjI2IiwgInN0b2NrIjogIuS4u+aOqDLkuIcrIiwgInVybCI6ICJodHRwczovL3Bhbi5iYWlkdS5jb20vcy8xam1hakVKeUN2U2NXbkRHazBQSUFPdz9wd2Q9MTExMSIsICJwd2QiOiBudWxsLCAiX3ByaWNlX3BhcnNlZCI6IHsic2luZ2xlX3ByaWNlIjogIjI2IiwgInNtYWxsX3ByaWNlIjogIiIsICJsYXJnZV9wcmljZSI6ICIiLCAiZGlzcGxheV90ZXh0IjogIjI2IiwgInNtYWxsX2xhYmVsIjogIiIsICJsYXJnZV9sYWJlbCI6ICIifX0sICJmaXJzdF9hZGRlZCI6ICIyMDI2LTA3LTA4IiwgImF1dHVtbl9uZXciOiBmYWxzZSwgImRpc2NvbnRpbnVlZCI6IGZhbHNlLCAiaW1nIjogImltYWdlcy81MDkuanBnIn0sIHsic24iOiAiNTE0IiwgInZhcmlhbnRzIjogWyI1MTTliqDnu5LvvIjmnInluLjop4TmrL7vvIkiLCAiNTE077yI5pyJ5Yqg57uS77yJIl0sICJyZWd1bGFyIjogeyJuYW1lIjogIuajieS6pOe7hzI1MOWFi+adn+iEmuWNq+ijpCIsICJjb2xvcnMiOiAi6buR6ImyIOa1heeBsCIsICJzaXplcyI6ICJNLTVYTCIsICJmYWJyaWMiOiAiNTDmo4k1MOiBmumFr+e6pOe7tCIsICJwcmljZSI6ICLluLjop4QzNSDliqDnu5I0MiIsICJzdG9jayI6ICLkuLvmjqgx5LiHKyIsICJ1cmwiOiAiaHR0cHM6Ly9wYW4uYmFpZHUuY29tL3MvMVR0QU15WkxadWsycDBEV21qWGN2d1E/cHdkPTExMTEiLCAicHdkIjogIjExMTEiLCAiX3ByaWNlX3BhcnNlZCI6IHsic2luZ2xlX3ByaWNlIjogIiIsICJzbWFsbF9wcmljZSI6ICIiLCAibGFyZ2VfcHJpY2UiOiAiIiwgImRpc3BsYXlfdGV4dCI6ICLluLjop4QzNSDliqDnu5I0MiIsICJzbWFsbF9sYWJlbCI6ICIiLCAibGFyZ2VfbGFiZWwiOiAiIn19LCAiZmxlZWNlIjogeyJuYW1lIjogIuWlpeS7o+WwlOe6r+ajieWkjeWQiOi2heaflDQwMOWFi+adn+iEmuijpCIsICJjb2xvcnMiOiAi6buR6ImyIOa1heeBsCIsICJzaXplcyI6ICJNLTVYTCIsICJmYWJyaWMiOiAi6Z2i77yaOTUl5qOJNSXmsKjnurYgICAgICAgICDlupXvvJo5NSXogZrpha/nuqTnu7Q1JeawqOe6tiIsICJwcmljZSI6ICLliqDnu5I0MiAg5bi46KeEMzUiLCAic3RvY2siOiAi5Li75o6oMeS4hysiLCAidXJsIjogImh0dHBzOi8vcGFuLmJhaWR1LmNvbS9zLzFBUGVNYzNkdXEtQTh4amZ5VEFJb2x3P3B3ZD0xMTExIiwgInB3ZCI6ICIxMTExIiwgIl9wcmljZV9wYXJzZWQiOiB7InNpbmdsZV9wcmljZSI6ICIiLCAic21hbGxfcHJpY2UiOiAiIiwgImxhcmdlX3ByaWNlIjogIiIsICJkaXNwbGF5X3RleHQiOiAi5Yqg57uSNDIgIOW4uOinhDM1IiwgInNtYWxsX2xhYmVsIjogIiIsICJsYXJnZV9sYWJlbCI6ICIifX0sICJmaXJzdF9hZGRlZCI6ICIyMDI2LTA2LTE3IiwgImF1dHVt"+
@@ -2425,6 +2530,85 @@ function _fallbackCopy(text){
       quickBtns[n].classList.toggle('active',quickBtns[n].getAttribute('data-pcnav')===(PC_ACTIVE_MAP[key]||''));
     }
   };
+})();
+
+/* ===== PC 挂裤架首屏：弹簧物理引擎 + 联动搜索 ===== */
+(function initRack(){
+  var container=document.getElementById('rackItemsContainer');
+  if(!container||typeof RACK_PANTS==='undefined'||!RACK_PANTS.length)return;
+
+  // 首屏在视野内时隐藏吸顶导航
+  var rackSection=document.getElementById('hankeer-pc-rack');
+  if(window.IntersectionObserver&&rackSection){
+    new IntersectionObserver(function(es){
+      document.body.classList.toggle('rack-inview',es[0].isIntersecting);
+    },{threshold:.1}).observe(rackSection);
+  }
+
+  // 滚动到查询器主体
+  window._rackScroll=function(){
+    var target=document.querySelector('.search-area')||document.getElementById('pcBanner')||document.body;
+    window.scrollTo({top:target.getBoundingClientRect().top+window.pageYOffset-90,behavior:'smooth'});
+  };
+
+  var count=RACK_PANTS.length,spacing=102,centerIndex=(count-1)/2,activeIndex=-1;
+  var nodes=RACK_PANTS.map(function(pant,i){
+    var el=document.createElement('div');
+    el.className='pant-item';
+    el.innerHTML='<div class="pant-hanger"><div class="hanger-hook"></div><div class="hanger-bar"></div></div>'+
+      '<div class="pant-body-wrap"><img src="'+pant.img+'" alt="'+pant.id+'"></div>'+
+      '<div class="pant-info"><span class="pant-code">'+pant.id+'</span><span class="pant-name">'+pant.title+'</span></div>';
+    var node={el:el,hanger:el.querySelector('.pant-hanger'),body:el.querySelector('.pant-body-wrap'),
+      baseX:(i-centerIndex)*spacing,x:(i-centerIndex)*spacing,vx:0,
+      rotY:-38,vRotY:0,scale:.92,vScale:0,swing:0,vSwing:0};
+    el.addEventListener('mouseenter',function(){
+      activeIndex=i;node.vSwing+=(i<centerIndex?1.8:-1.8);
+      nodes.forEach(function(n,idx){n.el.classList.toggle('is-active',idx===i)});
+    });
+    el.addEventListener('click',function(){
+      // 联动查询器：把款号填入搜索框并搜索，然后滚到列表
+      var sn=pant.sn||pant.id;
+      window._navQ('全部');
+      var sb=document.getElementById('searchBox'),pb=document.getElementById('pcSearchBox');
+      if(sb)sb.value=sn;
+      if(pb)pb.value=sn;
+      doSearch();
+      window._rackScroll();
+    });
+    container.appendChild(el);
+    return node;
+  });
+  container.addEventListener('mouseleave',function(){
+    activeIndex=-1;nodes.forEach(function(n){n.el.classList.remove('is-active')});
+  });
+
+  function tick(){
+    nodes.forEach(function(n,i){
+      var targetX=n.baseX,targetRotY=-38,targetScale=.94,zIndex=10+i;
+      if(activeIndex!==-1){
+        var dist=i-activeIndex;
+        if(dist===0){targetRotY=0;targetScale=1.14;zIndex=50}
+        else{
+          var dir=Math.sign(dist),pushForce=115/Math.pow(Math.abs(dist),.55);
+          targetX=n.baseX+dir*pushForce;targetRotY=dir>0?-48:-32;targetScale=.88;zIndex=20-Math.abs(dist);
+        }
+      }
+      n.vx=(n.vx+(targetX-n.x)*.11)*.76;n.x+=n.vx;
+      var targetSwing=-n.vx*.65;
+      n.vSwing=(n.vSwing+(targetSwing-n.swing)*.08)*.84;n.swing+=n.vSwing;
+      n.vRotY=(n.vRotY+(targetRotY-n.rotY)*.12)*.75;n.rotY+=n.vRotY;
+      n.vScale=(n.vScale+(targetScale-n.scale)*.12)*.76;n.scale+=n.vScale;
+      var brightness=.86+(1-Math.abs(n.rotY)/48)*.16;
+      var shadowX=(-n.rotY/38)*14,shadowBlur=i===activeIndex?24:12;
+      n.el.style.zIndex=zIndex;
+      n.el.style.transform='translate3d('+n.x.toFixed(2)+'px,0,0) rotate('+n.swing.toFixed(2)+'deg)';
+      n.hanger.style.transform='scaleX('+(0.68+(1-Math.abs(n.rotY)/48)*.48).toFixed(3)+')';
+      n.body.style.transform='perspective(950px) rotateY('+n.rotY.toFixed(2)+'deg) scale('+n.scale.toFixed(3)+')';
+      n.body.style.filter='brightness('+brightness.toFixed(2)+') drop-shadow('+shadowX.toFixed(1)+'px 16px '+shadowBlur+'px rgba(0,0,0,.2))';
+    });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
 })();
 
 /* ===== 暴露API ===== */
