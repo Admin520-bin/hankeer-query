@@ -678,7 +678,7 @@ body{
    PC 端全屏响应式（仅 ≥1024px 生效；手机端完全不受影响）
    所有 PC 结构默认 display:none，只在下方媒体查询中开启
    ============================================================ */
-.pc-topnav,.pc-banner{display:none!important}
+.pc-topnav{display:none!important}
 
 /* ===== PC 物理挂裤架首屏（手机端完全隐藏） ===== */
 #hankeer-pc-rack{display:none}
@@ -699,7 +699,7 @@ body{
   .rack-brand-cn{font-size:12px;letter-spacing:6px;color:#777;margin-top:4px}
   .rack-stage{position:relative;flex:1;width:100%;max-width:1520px;margin:0 auto;display:flex;justify-content:center;align-items:flex-start}
   .rack-rod{
-    position:absolute;top:13%;left:5%;right:5%;height:12px;
+    position:absolute;top:9%;left:5%;right:5%;height:12px;
     background:linear-gradient(180deg,#fafafa 0%,#cccccc 32%,#7f7f7f 72%,#dcdcdc 100%);
     border-radius:6px;box-shadow:0 10px 18px rgba(0,0,0,.14);z-index:2;
   }
@@ -711,11 +711,11 @@ body{
   .rack-rod::after{right:-8px}
   .rack-items{position:relative;width:100%;height:100%;z-index:5}
   .pant-item{
-    position:absolute;top:calc(13% + 2px);left:50%;width:110px;margin-left:-55px;
+    position:absolute;top:calc(9% + 2px);left:50%;width:110px;margin-left:-55px;
     display:flex;flex-direction:column;align-items:center;cursor:pointer;
-    transform-origin:50% 0%;will-change:transform;
+    will-change:transform;
   }
-  .pant-hanger{position:relative;width:110px;height:34px;display:flex;flex-direction:column;align-items:center;transform-origin:center top;will-change:transform}
+  .pant-hanger{position:relative;width:110px;height:34px;display:flex;flex-direction:column;align-items:center}
   .hanger-hook{width:14px;height:22px;border:3px solid #969696;border-bottom:none;border-radius:10px 10px 0 0;margin-top:-10px;box-shadow:inset 0 1px 2px rgba(255,255,255,.6)}
   .hanger-bar{width:96px;height:6px;background:linear-gradient(180deg,#dcc8aa,#a68b64);border-radius:3px;position:relative;box-shadow:0 2px 5px rgba(0,0,0,.22)}
   .hanger-bar::before,.hanger-bar::after{
@@ -724,10 +724,10 @@ body{
   }
   .hanger-bar::before{left:11px}
   .hanger-bar::after{right:11px}
-  .pant-body-wrap{width:260px;height:430px;margin-top:-4px;display:flex;justify-content:center;align-items:flex-start;transform-origin:50% 0%;will-change:transform,filter}
+  .pant-body-wrap{width:300px;height:500px;margin-top:-4px;display:flex;justify-content:center;align-items:flex-start;transform-origin:50% 0%;will-change:transform,filter}
   .pant-body-wrap img{width:100%;height:100%;object-fit:contain;object-position:top center;pointer-events:none;display:block}
   .pant-info{
-    position:absolute;top:448px;left:50%;transform:translateX(-50%) translateY(8px);white-space:nowrap;
+    position:absolute;top:546px;left:50%;transform:translateX(-50%) translateY(8px);white-space:nowrap;
     opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s ease;
     background:rgba(255,255,255,.94);padding:7px 18px;border-radius:999px;
     box-shadow:0 8px 22px rgba(0,0,0,.09);border:1px solid rgba(0,0,0,.06);
@@ -798,40 +798,7 @@ body{
   .search-wrap>.filter-toggle{margin-top:0;padding:8px 14px;background:var(--ios-card);border-radius:10px;display:inline-flex}
   .search-wrap>.filter-panel{width:100%;margin-top:10px}
 
-  /* 3. PC 专属首页轮播图 */
-  .pc-banner{
-    display:block!important;position:relative;height:350px;
-    width:94%;max-width:1680px;margin:88px auto 8px;
-    border-radius:20px;overflow:hidden;box-shadow:var(--ios-shadow);
-    background:var(--ios-gray6);
-  }
-  .pc-banner .slide{
-    position:absolute;inset:0;opacity:0;transition:opacity .55s ease;pointer-events:none;
-  }
-  .pc-banner .slide.active{opacity:1;pointer-events:auto}
-  .pc-banner .slide a{display:block;width:100%;height:100%;text-decoration:none}
-  .pc-banner .slide img{width:100%;height:100%;object-fit:cover;display:block}
-  .pc-banner .slide .slide-caption{
-    position:absolute;left:6%;bottom:48px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5);
-  }
-  .pc-banner .slide .slide-caption h2{font-size:34px;font-weight:800;margin-bottom:8px;letter-spacing:-.02em}
-  .pc-banner .slide .slide-caption p{font-size:17px;opacity:.95}
-  .pc-arrow{
-    position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:46px;height:46px;
-    border:none;border-radius:50%;background:rgba(0,0,0,.38);color:#fff;font-size:26px;
-    cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;
-  }
-  .pc-arrow:hover{background:rgba(0,0,0,.62)}
-  .pc-arrow.prev{left:18px}
-  .pc-arrow.next{right:18px}
-  .pc-dots{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:9px}
-  .pc-dots button{
-    width:10px;height:10px;border:none;border-radius:50%;background:rgba(255,255,255,.55);
-    cursor:pointer;padding:0;transition:all .2s;
-  }
-  .pc-dots button.active{background:#fff;width:26px;border-radius:6px}
-
-  /* 4. 商品列表改多列 Grid */
+  /* 3. 商品列表改多列 Grid */
   #results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;margin-top:8px}
   #results>.card{margin-bottom:0;height:100%;display:flex;flex-direction:column}
   #results>.card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.14)}
@@ -946,13 +913,6 @@ body{
   </div>
 </div>
 
-<!-- ===== PC 专属轮播图（手机端 display:none；海报配置见 script 顶部 PC_BANNERS） ===== -->
-<div class="pc-banner" id="pcBanner">
-  <button class="pc-arrow prev" onclick="window._pcSlide(-1)" aria-label="上一张">‹</button>
-  <button class="pc-arrow next" onclick="window._pcSlide(1)" aria-label="下一张">›</button>
-  <div class="pc-dots" id="pcDots"></div>
-</div>
-
 <div class="container">
 <div class="top-bar">
   <h1>🔍 瀚客尔产品查询器</h1>
@@ -1020,20 +980,6 @@ body{
 </div>
 
 <script>
-/* ============================================================
-   ★ PC 端首页轮播图配置（只改这里就能换海报，不影响手机端）★
-   img   : 海报图片链接（建议 1600x600 以上横图，本地放 images/ 目录）
-   title : 海报大标题
-   sub   : 海报副标题
-   link  : 点击海报跳转链接（如 '#sn=1311' 跳到某款；'#top' 回顶部）
-   想加海报就复制一行；不想轮播就只留一行。
-   ============================================================ */
-var PC_BANNERS=[
-  {img:'images/banner-1.jpg', title:'瀚客尔 26 秋冬新款', sub:'加绒系列上新 · 全品类一键查询', link:'#top'},
-  {img:'images/banner-2.jpg', title:'冬季加绒款全系列', sub:'常规 / 加绒规格齐全 · 点击直达详情', link:'#top'},
-  {img:'images/banner-3.jpg', title:'快速查款 · 一键复制', sub:'款号 / 关键词 / 拼音首字母搜索', link:'#top'}
-];
-
 /* ============================================================
    ★ PC 挂裤架首屏配置（10 条主推裤，改这里即可换款/换图）★
    id    : 展示款号
@@ -2509,38 +2455,6 @@ function _fallbackCopy(text){
 
 /* ===== PC 专属交互（仅 PC 可见元素，手机端不触发） ===== */
 (function initPcUI(){
-  // --- 轮播图 ---
-  var banner=document.getElementById('pcBanner');
-  var dotsBox=document.getElementById('pcDots');
-  if(!banner||!dotsBox||!PC_BANNERS.length)return;
-  var idx=0,timer=null;
-  var slides='';
-  for(var i=0;i<PC_BANNERS.length;i++){
-    var b=PC_BANNERS[i];
-    slides+='<div class="slide'+(i===0?' active':'')+'"><a href="'+(b.link||'#top')+'">'+
-            '<img src="'+b.img+'" alt="'+(b.title||'')+'"/>'+
-            '<div class="slide-caption"><h2>'+(b.title||'')+'</h2><p>'+(b.sub||'')+'</p></div>'+
-            '</a></div>';
-    dotsBox.innerHTML+='<button data-idx="'+i+'" class="'+(i===0?'active':'')+'" aria-label="第'+(i+1)+'张"></button>';
-  }
-  banner.insertAdjacentHTML('afterbegin',slides);
-  var dots=dotsBox.querySelectorAll('button');
-  function show(n){
-    idx=(n+PC_BANNERS.length)%PC_BANNERS.length;
-    var ss=banner.querySelectorAll('.slide');
-    for(var j=0;j<ss.length;j++)ss[j].classList.toggle('active',j===idx);
-    for(var k=0;k<dots.length;k++)dots[k].classList.toggle('active',k===idx);
-  }
-  function play(){stop();timer=setInterval(function(){show(idx+1)},4000)}
-  function stop(){if(timer){clearInterval(timer);timer=null}}
-  window._pcSlide=function(delta){show(idx+delta);play()};
-  for(var d=0;d<dots.length;d++){
-    (function(i){dots[i].addEventListener('click',function(){show(i);play()})})(d);
-  }
-  banner.addEventListener('mouseenter',stop);
-  banner.addEventListener('mouseleave',play);
-  if(PC_BANNERS.length>1)play();
-
   // --- PC 工具按钮：复用原逻辑并同步图标状态 ---
   window._pcTheme=function(){
     toggleTheme();
@@ -2613,13 +2527,75 @@ function _fallbackCopy(text){
     },{threshold:.1}).observe(rackSection);
   }
 
-  // 滚动到查询器主体
+  // 滚动到查询器主体（轮播图已移除，直接定位搜索区）
   window._rackScroll=function(){
-    var target=document.querySelector('.search-area')||document.getElementById('pcBanner')||document.body;
+    var target=document.querySelector('.search-area')||document.querySelector('.container')||document.body;
     window.scrollTo({top:target.getBoundingClientRect().top+window.pageYOffset-90,behavior:'smooth'});
   };
 
-  var count=RACK_PANTS.length,spacing=102,centerIndex=(count-1)/2,activeIndex=-1;
+  /* ---- 图片处理：安全去黑底 + 自动裁切透明边（Trim） ----
+     素材本身已是透明底 PNG；仅当检测到「四角均为不透明近黑色」时才做去黑底，
+     避免把 rack-06 这类纯黑裤子误判成背景。Trim 始终执行，
+     让裤腰紧贴夹子、所有裤子高矮比例统一修长。 */
+  function processRackImage(img,src){
+    var loader=new Image();
+    loader.onload=function(){
+      try{
+        var c=document.createElement('canvas');
+        c.width=loader.naturalWidth;c.height=loader.naturalHeight;
+        var ctx=c.getContext('2d',{willReadFrequently:true});
+        if(!ctx)return;
+        ctx.drawImage(loader,0,0);
+        var data=ctx.getImageData(0,0,c.width,c.height),px=data.data,W=c.width,H=c.height;
+
+        // 1) 安全去黑底：仅四角都是不透明近黑时启用，且只清理外围 40px
+        var corners=[[0,0],[W-1,0],[0,H-1],[W-1,H-1]];
+        var blackBg=corners.every(function(p){
+          var k=(p[1]*W+p[0])*4;
+          return px[k+3]>200 && px[k]<40 && px[k+1]<40 && px[k+2]<40;
+        });
+        if(blackBg){
+          for(var i=0;i<px.length;i+=4){
+            if(px[i+3]===0)continue;
+            if(px[i]<26&&px[i+1]<26&&px[i+2]<26){
+              var pi=i>>2,x=pi%W,y=(pi/W)|0;
+              if(Math.min(x,y,W-1-x,H-1-y)<40)px[i+3]=0;
+            }
+          }
+          ctx.putImageData(data,0,0);
+        }
+
+        // 2) Trim：找出非透明区域边界，裁掉四周多余透明留白
+        var minX=W,minY=H,maxX=-1,maxY=-1;
+        for(var y2=0;y2<H;y2++){
+          var row=y2*W;
+          for(var x2=0;x2<W;x2++){
+            if(px[((row+x2)<<2)+3]>8){
+              if(x2<minX)minX=x2;
+              if(x2>maxX)maxX=x2;
+              if(y2<minY)minY=y2;
+              if(y2>maxY)maxY=y2;
+            }
+          }
+        }
+        if(maxX<minX)return;
+        minX=Math.max(0,minX-1);minY=Math.max(0,minY-1);
+        maxX=Math.min(W-1,maxX+1);maxY=Math.min(H-1,maxY+1);
+        var tw=maxX-minX+1,th=maxY-minY+1;
+        if(tw===W&&th===H)return;
+        var out=document.createElement('canvas');
+        out.width=tw;out.height=th;
+        out.getContext('2d').drawImage(c,minX,minY,tw,th,0,0,tw,th);
+        img.src=out.toDataURL('image/png');
+        img.setAttribute('data-trimmed',tw+'x'+th);
+      }catch(e){/* 处理失败则保留原始图片 */}
+    };
+    loader.onerror=function(){/* 加载失败保留原图 */};
+    loader.src=src;
+  }
+
+  var count=RACK_PANTS.length,spacing=115,centerIndex=(count-1)/2,activeIndex=-1;
+  var MAX_SWING=4; // 裤身摆动硬上限（度）
   var nodes=RACK_PANTS.map(function(pant,i){
     var el=document.createElement('div');
     el.className='pant-item';
@@ -2628,9 +2604,13 @@ function _fallbackCopy(text){
       '<div class="pant-info"><span class="pant-code">'+pant.id+'</span><span class="pant-name">'+pant.title+'</span></div>';
     var node={el:el,hanger:el.querySelector('.pant-hanger'),body:el.querySelector('.pant-body-wrap'),
       baseX:(i-centerIndex)*spacing,x:(i-centerIndex)*spacing,vx:0,
-      rotY:-38,vRotY:0,scale:.92,vScale:0,swing:0,vSwing:0};
+      scale:.94,vScale:0,swing:0,vSwing:0};
+    // 去黑底 + 裁透明边，让裤腰贴合夹子
+    var pic=el.querySelector('.pant-body-wrap img');
+    if(pic.complete&&pic.naturalWidth){processRackImage(pic,pant.img)}
+    else{pic.addEventListener('load',function(){processRackImage(pic,pant.img)},{once:true})}
     el.addEventListener('mouseenter',function(){
-      activeIndex=i;node.vSwing+=(i<centerIndex?1.8:-1.8);
+      activeIndex=i;node.vSwing+=(i<centerIndex?0.8:-0.8);
       nodes.forEach(function(n,idx){n.el.classList.toggle('is-active',idx===i)});
     });
     el.addEventListener('click',function(){
@@ -2650,29 +2630,32 @@ function _fallbackCopy(text){
     activeIndex=-1;nodes.forEach(function(n){n.el.classList.remove('is-active')});
   });
 
+  function clamp(v,min,max){return v<min?min:(v>max?max:v)}
+
   function tick(){
     nodes.forEach(function(n,i){
-      var targetX=n.baseX,targetRotY=-38,targetScale=.94,zIndex=10+i;
+      var targetX=n.baseX,targetScale=.94,zIndex=10+i;
       if(activeIndex!==-1){
         var dist=i-activeIndex;
-        if(dist===0){targetRotY=0;targetScale=1.14;zIndex=50}
+        if(dist===0){targetScale=1.08;zIndex=50}
         else{
-          var dir=Math.sign(dist),pushForce=115/Math.pow(Math.abs(dist),.55);
-          targetX=n.baseX+dir*pushForce;targetRotY=dir>0?-48:-32;targetScale=.88;zIndex=20-Math.abs(dist);
+          var dir=dist>0?1:-1,pushForce=115/Math.pow(Math.abs(dist),.55);
+          targetX=n.baseX+dir*pushForce;targetScale=.9;zIndex=20-Math.abs(dist);
         }
       }
       n.vx=(n.vx+(targetX-n.x)*.11)*.76;n.x+=n.vx;
-      var targetSwing=-n.vx*.65;
+      // 裤身绕顶部夹子轻微摆动，硬限 ±4°；挂钩本身绝不旋转
+      var targetSwing=clamp(-n.vx*.35,-MAX_SWING,MAX_SWING);
       n.vSwing=(n.vSwing+(targetSwing-n.swing)*.08)*.84;n.swing+=n.vSwing;
-      n.vRotY=(n.vRotY+(targetRotY-n.rotY)*.12)*.75;n.rotY+=n.vRotY;
+      n.swing=clamp(n.swing,-MAX_SWING,MAX_SWING);
       n.vScale=(n.vScale+(targetScale-n.scale)*.12)*.76;n.scale+=n.vScale;
-      var brightness=.86+(1-Math.abs(n.rotY)/48)*.16;
-      var shadowX=(-n.rotY/38)*14,shadowBlur=i===activeIndex?24:12;
+      var shadowBlur=i===activeIndex?24:14;
       n.el.style.zIndex=zIndex;
-      n.el.style.transform='translate3d('+n.x.toFixed(2)+'px,0,0) rotate('+n.swing.toFixed(2)+'deg)';
-      n.hanger.style.transform='scaleX('+(0.68+(1-Math.abs(n.rotY)/48)*.48).toFixed(3)+')';
-      n.body.style.transform='perspective(950px) rotateY('+n.rotY.toFixed(2)+'deg) scale('+n.scale.toFixed(3)+')';
-      n.body.style.filter='brightness('+brightness.toFixed(2)+') drop-shadow('+shadowX.toFixed(1)+'px 16px '+shadowBlur+'px rgba(0,0,0,.2))';
+      // 整条（含挂钩）只沿铁杆水平滑动，无旋转
+      n.el.style.transform='translate3d('+n.x.toFixed(2)+'px,0,0)';
+      // 只有裤身绕顶部夹子轻微摆动，挂钩不缩放、不旋转，始终挂死在铁杆上
+      n.body.style.transform='rotate('+n.swing.toFixed(2)+'deg) scale('+n.scale.toFixed(3)+')';
+      n.body.style.filter='drop-shadow(0 14px '+shadowBlur+'px rgba(0,0,0,.2))';
     });
     requestAnimationFrame(tick);
   }
