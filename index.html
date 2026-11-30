@@ -673,9 +673,150 @@ body{
   .card{padding:14px}
   .sn-text{font-size:20px}
 }
+
+/* ============================================================
+   PC 端全屏响应式（仅 ≥1024px 生效；手机端完全不受影响）
+   所有 PC 结构默认 display:none，只在下方媒体查询中开启
+   ============================================================ */
+.pc-topnav,.pc-banner{display:none!important}
+
+@media(min-width:1024px){
+  /* 1. 解除窄屏限制：宽屏自适应 */
+  body{max-width:none;width:100%}
+  .container{width:94%;max-width:1680px;padding:0;margin:0 auto;padding-top:88px}
+
+  /* 2. PC 专属顶部导航栏（固定吸顶） */
+  .pc-topnav{
+    display:flex!important;align-items:center;gap:20px;
+    position:fixed;top:0;left:0;right:0;height:72px;z-index:500;
+    padding:0 3%;background:var(--ios-card);border-bottom:1px solid var(--ios-separator);
+    box-shadow:0 2px 16px rgba(0,0,0,.06);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  }
+  [data-theme="dark"] .pc-topnav{box-shadow:0 2px 16px rgba(0,0,0,.35)}
+  .pc-brand{font-size:21px;font-weight:800;white-space:nowrap;color:var(--ios-text);letter-spacing:-.02em}
+  .pc-brand span{color:var(--ios-blue)}
+  .pc-quick{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .pc-quick button{
+    padding:9px 18px;border:1px solid var(--ios-separator);background:var(--ios-gray6);
+    border-radius:22px;font-size:14px;font-weight:600;color:var(--ios-text);cursor:pointer;
+    white-space:nowrap;transition:all .18s;
+  }
+  .pc-quick button:hover{border-color:var(--ios-blue);color:var(--ios-blue)}
+  .pc-quick button.active{background:var(--ios-blue);color:#fff;border-color:var(--ios-blue)}
+  .pc-search{
+    flex:1;display:flex;align-items:center;gap:8px;margin-left:auto;max-width:560px;
+    background:var(--ios-gray6);border:1px solid var(--ios-separator);border-radius:24px;padding:4px 6px 4px 18px;
+  }
+  .pc-search input{
+    flex:1;border:none;outline:none;background:transparent;color:var(--ios-text);font-size:15px;min-width:0;
+  }
+  .pc-search input::placeholder{color:var(--ios-gray)}
+  .pc-search button{
+    padding:9px 20px;border:none;border-radius:20px;background:var(--ios-blue);color:#fff;
+    font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;
+  }
+  .pc-tools{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .pc-tools button{
+    width:36px;height:36px;border:none;border-radius:50%;background:var(--ios-gray6);
+    color:var(--ios-blue);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:all .18s;
+  }
+  .pc-tools button:hover{background:var(--ios-blue-light)}
+  .pc-tools button.active{background:var(--ios-blue);color:#fff}
+  /* PC 端隐藏手机顶栏与手机分段导航，功能入口移到 PC 顶部导航右侧 */
+  .top-bar{display:none!important}
+  .nav-area{display:none!important}
+  /* PC 搜索已移到顶部导航，原搜索行隐藏，只保留高级筛选面板 */
+  .search-wrap{display:block;padding:0;margin:0 0 12px;background:transparent;box-shadow:none}
+  .search-wrap>.search-row{display:none!important}
+  .search-wrap>.filter-toggle{margin-top:0;padding:8px 14px;background:var(--ios-card);border-radius:10px;display:inline-flex}
+  .search-wrap>.filter-panel{width:100%;margin-top:10px}
+
+  /* 3. PC 专属首页轮播图 */
+  .pc-banner{
+    display:block!important;position:relative;height:350px;
+    width:94%;max-width:1680px;margin:88px auto 8px;
+    border-radius:20px;overflow:hidden;box-shadow:var(--ios-shadow);
+    background:var(--ios-gray6);
+  }
+  .pc-banner .slide{
+    position:absolute;inset:0;opacity:0;transition:opacity .55s ease;pointer-events:none;
+  }
+  .pc-banner .slide.active{opacity:1;pointer-events:auto}
+  .pc-banner .slide a{display:block;width:100%;height:100%;text-decoration:none}
+  .pc-banner .slide img{width:100%;height:100%;object-fit:cover;display:block}
+  .pc-banner .slide .slide-caption{
+    position:absolute;left:6%;bottom:48px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5);
+  }
+  .pc-banner .slide .slide-caption h2{font-size:34px;font-weight:800;margin-bottom:8px;letter-spacing:-.02em}
+  .pc-banner .slide .slide-caption p{font-size:17px;opacity:.95}
+  .pc-arrow{
+    position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:46px;height:46px;
+    border:none;border-radius:50%;background:rgba(0,0,0,.38);color:#fff;font-size:26px;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;
+  }
+  .pc-arrow:hover{background:rgba(0,0,0,.62)}
+  .pc-arrow.prev{left:18px}
+  .pc-arrow.next{right:18px}
+  .pc-dots{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:9px}
+  .pc-dots button{
+    width:10px;height:10px;border:none;border-radius:50%;background:rgba(255,255,255,.55);
+    cursor:pointer;padding:0;transition:all .2s;
+  }
+  .pc-dots button.active{background:#fff;width:26px;border-radius:6px}
+
+  /* 4. 商品列表改多列 Grid */
+  #results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start;margin-top:8px}
+  #results>.card{margin-bottom:0;height:100%;display:flex;flex-direction:column}
+  #results>.card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.14)}
+  [data-theme="dark"] #results>.card:hover{box-shadow:0 12px 32px rgba(0,0,0,.5)}
+  #results>.empty,#results>.load-more{grid-column:1/-1}
+  #results .card-img-wrap{aspect-ratio:16/10;min-height:0}
+  /* 卡片内部对齐：信息区自然伸展，把复制按钮推到底部对齐 */
+  #results>.card>.section:last-of-type{margin-bottom:12px}
+  #results .copy-bar{margin-top:auto}
+  #results .copy-btn{padding:11px 4px;font-size:14px}
+  #results .sn-text{font-size:21px}
+  #results .info-value{word-break:break-word}
+  #results .link-row{white-space:normal;line-height:1.6}
+  /* 加载更多按钮居中、跨列 */
+  #results>.load-more{max-width:420px}
+}
+@media(min-width:1441px){
+  #results{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+}
 </style>
 </head>
 <body>
+
+<!-- ===== PC 专属顶部导航（手机端 display:none，不占空间） ===== -->
+<div class="pc-topnav" id="pcTopnav">
+  <div class="pc-brand">🔍 瀚客尔<span>查询器</span></div>
+  <div class="pc-quick" id="pcQuick">
+    <button data-pcnav="全部">全部</button>
+    <button data-pcnav="新品">新品</button>
+    <button data-pcnav="常规款">常规款</button>
+    <button data-pcnav="加绒款">加绒款</button>
+  </div>
+  <div class="pc-search">
+    <input type="text" id="pcSearchBox" placeholder="搜索款号 / 关键词 / 拼音首字母..." oninput="window._pcSearch()"/>
+    <button onclick="window._pcSearch()">搜索</button>
+  </div>
+  <div class="pc-tools">
+    <button onclick="window._navQ('已下架')" title="已下架">🚫</button>
+    <button id="pcThemeBtn" onclick="window._pcTheme()" title="切换主题">🌙</button>
+    <button id="pcAdminBtn" onclick="window._pcAdmin()" title="内部模式">🔒</button>
+    <button onclick="window.showContactCard()" title="联系方式">📞</button>
+  </div>
+</div>
+
+<!-- ===== PC 专属轮播图（手机端 display:none；海报配置见 script 顶部 PC_BANNERS） ===== -->
+<div class="pc-banner" id="pcBanner">
+  <button class="pc-arrow prev" onclick="window._pcSlide(-1)" aria-label="上一张">‹</button>
+  <button class="pc-arrow next" onclick="window._pcSlide(1)" aria-label="下一张">›</button>
+  <div class="pc-dots" id="pcDots"></div>
+</div>
+
 <div class="container">
 <div class="top-bar">
   <h1>🔍 瀚客尔产品查询器</h1>
@@ -743,6 +884,20 @@ body{
 </div>
 
 <script>
+/* ============================================================
+   ★ PC 端首页轮播图配置（只改这里就能换海报，不影响手机端）★
+   img   : 海报图片链接（建议 1600x600 以上横图，本地放 images/ 目录）
+   title : 海报大标题
+   sub   : 海报副标题
+   link  : 点击海报跳转链接（如 '#sn=1311' 跳到某款；'#top' 回顶部）
+   想加海报就复制一行；不想轮播就只留一行。
+   ============================================================ */
+var PC_BANNERS=[
+  {img:'images/banner-1.jpg', title:'瀚客尔 26 秋冬新款', sub:'加绒系列上新 · 全品类一键查询', link:'#top'},
+  {img:'images/banner-2.jpg', title:'冬季加绒款全系列', sub:'常规 / 加绒规格齐全 · 点击直达详情', link:'#top'},
+  {img:'images/banner-3.jpg', title:'快速查款 · 一键复制', sub:'款号 / 关键词 / 拼音首字母搜索', link:'#top'}
+];
+
 var B64="W3sic24iOiAiNTA5IiwgInJlZ3VsYXIiOiB7Im5hbWUiOiBudWxsLCAiY29sb3JzIjogIum7keiJsiDmtYXngbAg5rex54GwIOWNoeWFtiIsICJzaXplcyI6ICJTLTVYTCIsICJmYWJyaWMiOiAiOTLogZrpha/nuqTnu7Q45rCo57q2IiwgInByaWNlIjogIjI2IiwgInN0b2NrIjogIuS4u+aOqDLkuIcrIiwgInVybCI6ICJodHRwczovL3Bhbi5iYWlkdS5jb20vcy8xam1hakVKeUN2U2NXbkRHazBQSUFPdz9wd2Q9MTExMSIsICJwd2QiOiBudWxsLCAiX3ByaWNlX3BhcnNlZCI6IHsic2luZ2xlX3ByaWNlIjogIjI2IiwgInNtYWxsX3ByaWNlIjogIiIsICJsYXJnZV9wcmljZSI6ICIiLCAiZGlzcGxheV90ZXh0IjogIjI2IiwgInNtYWxsX2xhYmVsIjogIiIsICJsYXJnZV9sYWJlbCI6ICIifX0sICJmaXJzdF9hZGRlZCI6ICIyMDI2LTA3LTA4IiwgImF1dHVtbl9uZXciOiBmYWxzZSwgImRpc2NvbnRpbnVlZCI6IGZhbHNlLCAiaW1nIjogImltYWdlcy81MDkuanBnIn0sIHsic24iOiAiNTE0IiwgInZhcmlhbnRzIjogWyI1MTTliqDnu5LvvIjmnInluLjop4TmrL7vvIkiLCAiNTE077yI5pyJ5Yqg57uS77yJIl0sICJyZWd1bGFyIjogeyJuYW1lIjogIuajieS6pOe7hzI1MOWFi+adn+iEmuWNq+ijpCIsICJjb2xvcnMiOiAi6buR6ImyIOa1heeBsCIsICJzaXplcyI6ICJNLTVYTCIsICJmYWJyaWMiOiAiNTDmo4k1MOiBmumFr+e6pOe7tCIsICJwcmljZSI6ICLluLjop4QzNSDliqDnu5I0MiIsICJzdG9jayI6ICLkuLvmjqgx5LiHKyIsICJ1cmwiOiAiaHR0cHM6Ly9wYW4uYmFpZHUuY29tL3MvMVR0QU15WkxadWsycDBEV21qWGN2d1E/cHdkPTExMTEiLCAicHdkIjogIjExMTEiLCAiX3ByaWNlX3BhcnNlZCI6IHsic2luZ2xlX3ByaWNlIjogIiIsICJzbWFsbF9wcmljZSI6ICIiLCAibGFyZ2VfcHJpY2UiOiAiIiwgImRpc3BsYXlfdGV4dCI6ICLluLjop4QzNSDliqDnu5I0MiIsICJzbWFsbF9sYWJlbCI6ICIiLCAibGFyZ2VfbGFiZWwiOiAiIn19LCAiZmxlZWNlIjogeyJuYW1lIjogIuWlpeS7o+WwlOe6r+ajieWkjeWQiOi2heaflDQwMOWFi+adn+iEmuijpCIsICJjb2xvcnMiOiAi6buR6ImyIOa1heeBsCIsICJzaXplcyI6ICJNLTVYTCIsICJmYWJyaWMiOiAi6Z2i77yaOTUl5qOJNSXmsKjnurYgICAgICAgICDlupXvvJo5NSXogZrpha/nuqTnu7Q1JeawqOe6tiIsICJwcmljZSI6ICLliqDnu5I0MiAg5bi46KeEMzUiLCAic3RvY2siOiAi5Li75o6oMeS4hysiLCAidXJsIjogImh0dHBzOi8vcGFuLmJhaWR1LmNvbS9zLzFBUGVNYzNkdXEtQTh4amZ5VEFJb2x3P3B3ZD0xMTExIiwgInB3ZCI6ICIxMTExIiwgIl9wcmljZV9wYXJzZWQiOiB7InNpbmdsZV9wcmljZSI6ICIiLCAic21hbGxfcHJpY2UiOiAiIiwgImxhcmdlX3ByaWNlIjogIiIsICJkaXNwbGF5X3RleHQiOiAi5Yqg57uSNDIgIOW4uOinhDM1IiwgInNtYWxsX2xhYmVsIjogIiIsICJsYXJnZV9sYWJlbCI6ICIifX0sICJmaXJzdF9hZGRlZCI6ICIyMDI2LTA2LTE3IiwgImF1dHVt"+
 "bl9uZXciOiBmYWxzZSwgImRpc2NvbnRpbnVlZCI6IHRydWUsICJpbWciOiAiaW1hZ2VzLzUxNC5qcGcifSwgeyJzbiI6ICI1MTYiLCAidmFyaWFudHMiOiBbIjUxNuWKoOe7ku+8iOacieW4uOinhOasvu+8iSIsICI1MTbvvIjmnInliqDnu5LvvIkiXSwgInJlZ3VsYXIiOiB7Im5hbWUiOiAi5Y2O5qOJMzAw5YWL56uL5L2T6IWw5YyF6L655Y2r6KOkIiwgImNvbG9ycyI6ICLpu5HoibIg5rWF54GwIOa3seeBsCDmt7Hok50iLCAic2l6ZXMiOiAiTS04WEwiLCAiZmFicmljIjogIumdou+8mjY1JeajiTM1JeiBmumFr+e6pOe7tCDlupXvvJo5NSXogZrpha/nuqTnu7Q1JeawqOe6tiIsICJwcmljZSI6ICLlsI/noIEzMyDlpKfnoIEzNSIsICJzdG9jayI6ICLkuLvmjqg15LiHKyIsICJ1cmwiOiAiaHR0cHM6Ly9wYW4uYmFpZHUuY29tL3MvMWxIRWFqcXprU2FJdUxJMi1yRUs5ekE/cHdkPTExMTEiLCAicHdkIjogIjExMTEiLCAiX3ByaWNlX3BhcnNlZCI6IHsic2luZ2xlX3ByaWNlIjogIiIsICJzbWFsbF9wcmljZSI6ICIzMyIsICJsYXJnZV9wcmljZSI6ICIzNSIsICJkaXNwbGF5X3RleHQiOiAi5bCP56CBMzMg5aSn56CBMzUiLCAic21hbGxfbGFiZWwiOiAi5bCP56CBIiwgImxhcmdlX2xhYmVsIjogIuWkp+eggSJ9fSwgImZsZWVjZSI6IHsibmFtZSI6ICLljY7mo4nlpI3lkIjotoXmn5Q0MDDlhYvmnZ/ohJroo6QiLCAiY29sb3JzIjogIum7keiJsiDmt7HngbAg5rWF54GwIOa3seiTnSIsICJzaXplcyI6ICJNLThYTCIsICJmYWJyaWMiOiAi6Z2i77yaNjUl5qOJMzUl6IGa6YWv57qk57u0ICAgICAgICAg5bqV77yaOTUl6IGa6YWv57qk57u0NSXmsKjnurYiLCAicHJpY2UiOiAi5bCP56CBNDIg5aSn56CBNDQiLCAic3RvY2siOiAi5Li75o6oNeS4hysiLCAidXJsIjogImh0dHBzOi8vcGFuLmJhaWR1LmNvbS9zLzFqRVRuN0I3cUFDTFRuR3V0dDB4eHF3P3B3ZD0xMTExIiwgInB3ZCI6ICIxMTExIiwgIl9wcmljZV9wYXJzZWQiOiB7InNpbmdsZV9wcmljZSI6ICIiLCAic21hbGxfcHJpY2UiOiAiNDIiLCAibGFyZ2VfcHJpY2UiOiAiNDQiLCAiZGlzcGxheV90ZXh0IjogIuWwj+eggTQyIOWkp+eggTQ0IiwgInNtYWxsX2xhYmVsIjogIuWwj+eggSIsICJsYXJnZV9sYWJlbCI6ICLlpKfnoIEifX0sICJmaXJzdF9hZGRlZCI6ICIyMDI2LTA2LTE3IiwgImF1dHVtbl9uZXciOiBmYWxzZSwgImRpc2NvbnRpbnVlZCI6IGZhbHNlLCAiaW1nIjogImltYWdlcy81MTYuanBnIiwgIndpbnRlcl9uZXciOiB0cnVlLCAid2ludGVyX3NpbmNlIjogIjIwMjYtMTAtMTQifSwgeyJzbiI6ICI1MzMiLCAidmFyaWFudHMiOiBbIjUzM++8iOacieWKoOe7ku+8iSJdLCAicmVndWxhciI6IHsibmFtZSI6ICLljY7mo4kzMDDlhYvljIXovrnlja"+
 "voo6QiLCAiY29sb3JzIjogIum7keiJsiDmtYXngbAiLCAic2l6ZXMiOiAiUy00WEwiLCAiZmFicmljIjogIumdou+8mjY1JeajiTM1JeiBmumFr+e6pOe7tCAgICAgIOW6le+8mjk1JeiBmumFr+e6pOe7tDUl5rCo57q2IiwgInByaWNlIjogIuW4uOinhDM1IOWKoOe7kjQyIiwgInN0b2NrIjogIjAiLCAidXJsIjogImh0dHBzOi8vcGFuLmJhaWR1LmNvbS9zLzFkSlFPazdrWklONTNYRko5OUVQX1NRP3B3ZD0xMTExIiwgInB3ZCI6ICIxMTExIiwgIl9wcmljZV9wYXJzZWQiOiB7InNpbmdsZV9wcmljZSI6ICIiLCAic21hbGxfcHJpY2UiOiAiIiwgImxhcmdlX3ByaWNlIjogIiIsICJkaXNwbGF5X3RleHQiOiAi5bi46KeEMzUg5Yqg57uSNDIiLCAic21hbGxfbGFiZWwiOiAiIiwgImxhcmdlX2xhYmVsIjogIiJ9fSwgImZpcnN0X2FkZGVkIjogIjIwMjYtMDYtMTciLCAiYXV0dW1uX25ldyI6IGZhbHNlLCAiZGlzY29udGludWVkIjogdHJ1ZSwgImltZyI6ICJpbWFnZXMvNTMzLmpwZyIsICJkaXNjb250aW51ZWRfZGF0ZSI6ICIyMDI2LTA5LTAyIn0sIHsic24iOiAiNTU3IiwgInJlZ3VsYXIiOiB7Im5hbWUiOiAiNzBE5Zub6Z2i5by55Yaw5Lid5LiD5YiG6KOkIiwgImNvbG9ycyI6ICLpu5HoibIg5rWF54GwIOa3seeBsCIsICJzaXplcyI6ICJNLThYTCIsICJmYWJyaWMiOiAiODYuNSXplKbnurYgMTMuNSXmsKjnurYiLCAicHJpY2UiOiAi5bCP56CBMjEg5aSn56CBMjMiLCAic3RvY2siOiAi5Li75o6oNeS4hysiLCAidXJsIjogImh0dHBzOi8vcGFuLmJhaWR1LmNvbS9zLzFMOFFUbGpVb21FSFZ0NGlybExJRldBP3B3ZD0xMTExIiwgInB3ZCI6ICIxMTExIiwgIl9wcmljZV9wYXJzZWQiOiB7InNpbmdsZV9wcmljZSI6ICIiLCAic21hbGxfcHJpY2UiOiAiMjEiLCAibGFyZ2VfcHJpY2UiOiAiMjMiLCAiZGlzcGxheV90ZXh0IjogIuWwj+eggTIxIOWkp+eggTIzIiwgInNtYWxsX2xhYmVsIjogIuWwj+eggSIsICJsYXJnZV9sYWJlbCI6ICLlpKfnoIEifX0sICJmaXJzdF9hZGRlZCI6ICIyMDI2LTA2LTE3IiwgImF1dHVtbl9uZXciOiBmYWxzZSwgImRpc2NvbnRpbnVlZCI6IGZhbHNlLCAiaW1nIjogImltYWdlcy81NTcuanBnIiwgInN1bW1lcl9yYW5raW5nIjogeyJyYW5rIjogNywgImNhdGVnb3J5IjogIm9sZCJ9fSwgeyJzbiI6ICI1NjciLCAidmFyaWFudHMiOiBbIjU2N+W5s+iEmiJdLCAicmVndWxhciI6IHsibmFtZSI6ICI3METlm5vpnaLlvLnlhrDkuJ3kuZ3liIboo6QiLCAiY29sb3JzIjogIum7keiJsiDmtYXngbAg5rex54GwIOWGm+e7vyIsICJzaXplcyI6ICJNLThYTCIsICJmYWJyaWMiOiAiODYuNSXplKbnurYgMTMuNSXmsKjnurYiLCAicHJpY2UiOiAi5bCP56CBMjMg5aSn56CBMjUiLCAic3RvY2siOiAi5Li75o6oMTDkuIcrIiwgInVybCI6ICJodHRwczovL3Bhbi5iYWlkdS5jb20vcy8xVjFCd1FsLV9YcDN1U2JlSF82RW1tdz9wd2Q9MTExMSIsICJwd2QiOiAiMTExMSIsICJfcHJpY2VfcGFyc2VkIjogeyJzaW5nbGVfcH"+
@@ -2178,6 +2333,99 @@ function _fallbackCopy(text){
   try{document.execCommand('copy');alert('已复制：'+text)}catch(e){alert('复制失败，请手动复制：'+text)}
   document.body.removeChild(ta);
 }
+
+/* ===== PC 专属交互（仅 PC 可见元素，手机端不触发） ===== */
+(function initPcUI(){
+  // --- 轮播图 ---
+  var banner=document.getElementById('pcBanner');
+  var dotsBox=document.getElementById('pcDots');
+  if(!banner||!dotsBox||!PC_BANNERS.length)return;
+  var idx=0,timer=null;
+  var slides='';
+  for(var i=0;i<PC_BANNERS.length;i++){
+    var b=PC_BANNERS[i];
+    slides+='<div class="slide'+(i===0?' active':'')+'"><a href="'+(b.link||'#top')+'">'+
+            '<img src="'+b.img+'" alt="'+(b.title||'')+'"/>'+
+            '<div class="slide-caption"><h2>'+(b.title||'')+'</h2><p>'+(b.sub||'')+'</p></div>'+
+            '</a></div>';
+    dotsBox.innerHTML+='<button data-idx="'+i+'" class="'+(i===0?'active':'')+'" aria-label="第'+(i+1)+'张"></button>';
+  }
+  banner.insertAdjacentHTML('afterbegin',slides);
+  var dots=dotsBox.querySelectorAll('button');
+  function show(n){
+    idx=(n+PC_BANNERS.length)%PC_BANNERS.length;
+    var ss=banner.querySelectorAll('.slide');
+    for(var j=0;j<ss.length;j++)ss[j].classList.toggle('active',j===idx);
+    for(var k=0;k<dots.length;k++)dots[k].classList.toggle('active',k===idx);
+  }
+  function play(){stop();timer=setInterval(function(){show(idx+1)},4000)}
+  function stop(){if(timer){clearInterval(timer);timer=null}}
+  window._pcSlide=function(delta){show(idx+delta);play()};
+  for(var d=0;d<dots.length;d++){
+    (function(i){dots[i].addEventListener('click',function(){show(i);play()})})(d);
+  }
+  banner.addEventListener('mouseenter',stop);
+  banner.addEventListener('mouseleave',play);
+  if(PC_BANNERS.length>1)play();
+
+  // --- PC 工具按钮：复用原逻辑并同步图标状态 ---
+  window._pcTheme=function(){
+    toggleTheme();
+    syncPcTools();
+  };
+  window._pcAdmin=function(){
+    toggleAdmin();
+    setTimeout(syncPcTools,50);
+  };
+  function syncPcTools(){
+    var pt=document.getElementById('pcThemeBtn'),pa=document.getElementById('pcAdminBtn');
+    if(pt)pt.textContent=document.getElementById('themeBtn').textContent;
+    if(pa){
+      var mb=document.getElementById('adminBtn');
+      pa.textContent=mb.textContent;
+      pa.classList.toggle('active',mb.classList.contains('active'));
+    }
+  }
+  syncPcTools();
+
+  // --- PC 顶部导航：镜像搜索框 ---
+  window._pcSearch=function(){
+    var v=document.getElementById('pcSearchBox').value;
+    document.getElementById('searchBox').value=v;   // 同步到手机端同款搜索逻辑
+    doSearch();
+  };
+  // 手机搜索框变化时反向同步（PC 端保持两框一致）
+  document.getElementById('searchBox').addEventListener('input',function(){
+    var pc=document.getElementById('pcSearchBox');
+    if(pc&&pc.value!==this.value)pc.value=this.value;
+  });
+
+  // --- PC 快捷分类：绑定现有 _navQ 逻辑 ---
+  var QUICK_MAP={'全部':'全部','新品':'冬季新款','常规款':'全部','加绒款':'加绒款'};
+  var quickBtns=document.querySelectorAll('#pcQuick button');
+  if(quickBtns.length)quickBtns[0].classList.add('active');
+  for(var q=0;q<quickBtns.length;q++){
+    (function(btn){
+      btn.addEventListener('click',function(){
+        var key=QUICK_MAP[btn.getAttribute('data-pcnav')]||'全部';
+        for(var m=0;m<quickBtns.length;m++)quickBtns[m].classList.remove('active');
+        btn.classList.add('active');
+        window._navQ(key);
+        document.getElementById('searchBox').value='';
+        document.getElementById('pcSearchBox').value='';
+      });
+    })(quickBtns[q]);
+  }
+  // 手机端导航切换时，同步 PC 快捷按钮高亮
+  var PC_ACTIVE_MAP={'全部':'全部','冬季新款':'新品','加绒款':'加绒款'};
+  var _origNav=window._navQ;
+  window._navQ=function(key){
+    _origNav(key);
+    for(var n=0;n<quickBtns.length;n++){
+      quickBtns[n].classList.toggle('active',quickBtns[n].getAttribute('data-pcnav')===(PC_ACTIVE_MAP[key]||''));
+    }
+  };
+})();
 
 /* ===== 暴露API ===== */
 window.doSearch=doSearch;
