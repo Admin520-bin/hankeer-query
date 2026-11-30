@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>瀚客尔产品查询器 V2</title>
-<!-- BUILD_VER=2 v2fix: 父级统一 translateZ / 夹子前置 4px / img 强制高度对齐。CSS/JS 均为内联，无外链可加 ?v=2；请用 ?v=2 访问本页绕过缓存。 -->
+<!-- BUILD_VER=3 rack-front-lock: PC 挂裤架取消 rotateY 压扁伪 3D，选中裤子始终使用原始正面素材；CSS/JS 均为内联，无外链可加 ?v=3。 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <style>
 :root{
@@ -889,6 +889,302 @@ body{
 @media(min-width:1441px){
   #results{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
 }
+
+/* ============================================================
+   PC 目录工作台视觉升级
+   仅作用于 >= 1024px。手机端保留既有 DOM、样式与交互，不受影响。
+   ============================================================ */
+@media(min-width:1024px){
+  /* 首页展厅：保留挂裤架记忆点，但不再占满整屏，尽快进入实际查询。 */
+  #hankeer-pc-rack{
+    height:clamp(620px,78vh,780px);
+    min-height:620px;
+    max-height:780px;
+    background:
+      radial-gradient(ellipse 58% 72% at 50% 10%,rgba(255,255,255,.95) 0%,rgba(253,251,246,.7) 42%,rgba(237,235,228,.2) 100%),
+      #efeee9;
+  }
+  .rack-header{
+    width:min(100%,1880px);
+    margin:0 auto;
+    padding:24px 40px;
+  }
+  .rack-nav-link{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.16em;
+    color:#77736b;
+  }
+  .rack-brand-en{
+    font-size:32px;
+    letter-spacing:-.035em;
+  }
+  .rack-brand-cn{
+    margin-top:6px;
+    letter-spacing:.34em;
+  }
+  .rack-stage{max-width:1720px}
+  .rack-rod{left:6%;right:6%;top:10%}
+  .pant-item{top:calc(10% + 2px)}
+  .pant-body-wrap{height:clamp(310px,43vh,440px)}
+  .pant-info{top:clamp(402px,57vh,500px)}
+  .pant-item.is-active .pant-info{top:clamp(454px,64vh,548px)}
+  .rack-footer{padding-bottom:22px}
+  .rack-cta-btn{
+    min-width:168px;
+    border-color:#c8c3b8;
+    font-weight:700;
+    letter-spacing:.08em;
+  }
+
+  /* 顶部工具栏：减少 iOS 视觉残留，明确“搜索 + 分类 + 工具”三层层级。 */
+  .pc-topnav{
+    height:76px;
+    gap:14px;
+    padding:0 max(28px,calc((100vw - 1880px) / 2));
+    background:rgba(255,255,255,.92);
+    border-bottom-color:rgba(15,23,42,.10);
+    box-shadow:0 1px 0 rgba(15,23,42,.03),0 12px 28px rgba(15,23,42,.06);
+  }
+  [data-theme="dark"] .pc-topnav{
+    background:rgba(28,28,30,.92);
+    border-bottom-color:rgba(255,255,255,.09);
+  }
+  .pc-brand{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    min-width:max-content;
+    font-size:19px;
+    letter-spacing:-.035em;
+  }
+  .pc-brand-mark{
+    display:inline-grid;
+    place-items:center;
+    width:28px;
+    height:28px;
+    border-radius:9px;
+    background:#111827;
+    color:#fff;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:17px;
+    font-style:italic;
+    line-height:1;
+  }
+  .pc-brand-name{white-space:nowrap}
+  .pc-brand-name em{
+    color:var(--ios-blue);
+    font-style:normal;
+  }
+  .pc-quick{
+    gap:3px;
+    padding:4px;
+    border:1px solid var(--ios-separator);
+    border-radius:14px;
+    background:var(--ios-gray6);
+  }
+  .pc-quick button{
+    min-width:60px;
+    padding:8px 13px;
+    border-color:transparent;
+    border-radius:10px;
+    background:transparent;
+    font-size:13px;
+  }
+  .pc-quick button:hover{
+    background:var(--ios-card);
+    border-color:transparent;
+    color:var(--ios-blue);
+  }
+  .pc-quick button.active{
+    background:var(--ios-card);
+    color:var(--ios-blue);
+    border-color:rgba(0,122,255,.14);
+    box-shadow:0 2px 7px rgba(15,23,42,.08);
+  }
+  [data-theme="dark"] .pc-quick button.active{background:#303033}
+  .pc-search{
+    max-width:none;
+    min-width:220px;
+    height:44px;
+    padding:4px 5px 4px 15px;
+    border-radius:13px;
+    background:var(--ios-gray6);
+  }
+  .pc-search:focus-within{
+    border-color:rgba(0,122,255,.55);
+    box-shadow:0 0 0 3px rgba(0,122,255,.12);
+    background:var(--ios-card);
+  }
+  .pc-search input{font-size:14px}
+  .pc-search button{
+    height:34px;
+    padding:0 16px;
+    border-radius:9px;
+    font-size:13px;
+  }
+  .pc-tools{
+    gap:4px;
+    padding-left:4px;
+    border-left:1px solid var(--ios-separator);
+  }
+  .pc-tools button{
+    width:34px;
+    height:34px;
+    border-radius:10px;
+    font-size:14px;
+  }
+  .pc-tools button:focus-visible,
+  .pc-quick button:focus-visible,
+  .pc-search button:focus-visible,
+  .rack-cta-btn:focus-visible{
+    outline:3px solid rgba(0,122,255,.32);
+    outline-offset:2px;
+  }
+
+  /* 搜索与筛选：桌面端只使用吸顶检索框，筛选作为可展开的辅助工具。 */
+  .container{
+    width:min(94%,1880px);
+    padding-top:100px;
+    padding-bottom:72px;
+  }
+  .search-area{margin:0 0 14px}
+  .search-area>.search-row{display:none!important}
+  .search-area>.filter-toggle{
+    display:inline-flex;
+    align-items:center;
+    min-height:36px;
+    margin-top:0;
+    padding:0 12px;
+    border:1px solid var(--ios-separator);
+    border-radius:10px;
+    background:var(--ios-card);
+    box-shadow:0 1px 2px rgba(15,23,42,.03);
+    font-size:13px;
+  }
+  .search-area>.filter-panel{
+    margin-top:10px;
+    padding:18px;
+    border:1px solid var(--ios-separator);
+    border-radius:14px;
+    background:var(--ios-card);
+    box-shadow:0 12px 26px rgba(15,23,42,.07);
+  }
+  .search-area>.filter-panel .filter-group{margin-bottom:16px}
+  .search-area>.filter-panel .filter-label{font-size:12px}
+  .search-area>.filter-panel .filter-tag{
+    padding:6px 12px;
+    border-radius:9px;
+    font-size:13px;
+  }
+  .total-bar{
+    display:flex;
+    align-items:baseline;
+    gap:5px;
+    margin:4px 0 16px;
+    padding:14px 0 12px;
+    border-bottom:1px solid var(--ios-separator);
+    text-align:left;
+    font-size:13px;
+  }
+  .total-bar::before{
+    content:"商品目录";
+    margin-right:8px;
+    color:var(--ios-text);
+    font-size:18px;
+    font-weight:800;
+    letter-spacing:-.03em;
+  }
+  .total-num{font-size:18px}
+
+  /* 商品卡：将视觉焦点从大色块转到款号、主图和可复制的成交信息。 */
+  #results{
+    gap:18px;
+    margin-top:0;
+  }
+  #results>.card{
+    overflow:hidden;
+    padding:14px;
+    border:1px solid rgba(15,23,42,.10);
+    border-radius:16px;
+    box-shadow:0 4px 16px rgba(15,23,42,.055);
+  }
+  #results>.card:hover{
+    transform:translateY(-3px);
+    border-color:rgba(0,122,255,.28);
+    box-shadow:0 14px 30px rgba(15,23,42,.12);
+  }
+  #results .card-img-wrap{
+    margin-bottom:13px;
+    border-radius:11px;
+    background:#fff;
+  }
+  #results .sn-row{margin-bottom:11px}
+  #results .sn-text{font-size:20px}
+  #results .badge{
+    padding:3px 7px;
+    border-radius:7px;
+    font-size:10px;
+  }
+  #results .fav-btn{
+    width:30px;
+    height:30px;
+    border-radius:9px;
+  }
+  #results>.card>.section{
+    padding:11px 12px;
+    border-radius:10px;
+    border-left-width:3px;
+    margin-bottom:8px;
+  }
+  #results .name-row{gap:6px;margin-bottom:7px}
+  #results .name-text{
+    font-size:15px;
+    line-height:1.4;
+  }
+  #results .type-tag{
+    padding:2px 7px;
+    border-radius:6px;
+    font-size:11px;
+  }
+  #results .info-row{
+    padding:3px 0;
+    font-size:13px;
+    line-height:1.48;
+  }
+  #results .info-label{width:46px}
+  #results .pc-link-row{
+    margin-top:8px;
+    padding:6px 8px;
+    border-radius:8px;
+  }
+  #results .copy-bar{
+    gap:6px;
+    padding-top:10px;
+  }
+  #results .copy-btn{
+    height:36px;
+    line-height:34px;
+    padding:0 4px;
+    border-radius:8px;
+    font-size:12px;
+  }
+  #results>.card>div[style*="display:flex"]{
+    gap:6px;
+    margin-top:8px;
+  }
+  #results>.card>div[style*="display:flex"]>a{
+    height:34px;
+    line-height:34px;
+    border-radius:8px;
+    font-size:12px;
+  }
+}
+
+/* 宽屏提高单屏可见款数，同时为商品信息保留足够阅读宽度。 */
+@media(min-width:1880px){
+  #results{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+}
 </style>
 </head>
 <body>
@@ -914,7 +1210,10 @@ body{
 
 <!-- ===== PC 专属顶部导航（手机端 display:none，不占空间） ===== -->
 <div class="pc-topnav" id="pcTopnav">
-  <div class="pc-brand">🔍 瀚客尔<span>查询器</span></div>
+  <div class="pc-brand" aria-label="瀚客尔产品查询器">
+    <span class="pc-brand-mark" aria-hidden="true">H</span>
+    <span class="pc-brand-name">瀚客尔<em>查询器</em></span>
+  </div>
   <div class="pc-quick" id="pcQuick">
     <button data-pcnav="全部">全部</button>
     <button data-pcnav="新品">新品</button>
@@ -2614,8 +2913,15 @@ function _fallbackCopy(text){
     loader.src=src;
   }
 
-  var count=RACK_PANTS.length,spacing=132,centerIndex=(count-1)/2,activeIndex=-1;
-  var MAX_SWING=4; // 裤身摆动硬上限（度）
+  var count=RACK_PANTS.length,centerIndex=(count-1)/2,activeIndex=-1;
+  function getRackSpacing(){
+    // 在 1024–1440px 桌面宽度内收紧十条裤子的横向间距，避免首尾裤脚被裁切；
+    // 超宽屏最多保持 132px 间距，保留展柜的留白感。
+    var width=container.getBoundingClientRect().width||window.innerWidth||1280;
+    return Math.min(132,Math.max(90,(width-210)/(count-1)));
+  }
+  // 只保留衣架带动的微小回摆。商品图片是正面实拍素材，不再用 rotateY 压缩出伪侧面。
+  var MAX_SWING=2.2;
   var nodes=RACK_PANTS.map(function(pant,i){
     var el=document.createElement('div');
     el.className='pant-item';
@@ -2623,9 +2929,9 @@ function _fallbackCopy(text){
       '<div class="pant-body-wrap"><img src="'+pant.img+'" alt="'+pant.id+'"></div>'+
       '<div class="pant-info"><span class="pant-code">'+pant.id+'</span><span class="pant-name">'+pant.title+'</span></div>';
     var node={el:el,hanger:el.querySelector('.pant-hanger'),body:el.querySelector('.pant-body-wrap'),
-      baseX:(i-centerIndex)*spacing,x:(i-centerIndex)*spacing,vx:0,
+      slot:i-centerIndex,baseX:(i-centerIndex)*getRackSpacing(),x:(i-centerIndex)*getRackSpacing(),vx:0,
       scale:.94,vScale:0,swing:0,vSwing:0,
-      rotY:-10,vRotY:0,   // 默认微侧（单张正面素材，角度过大会压成纸片）
+      rotY:0,vRotY:0,     // 原图正面锁定：保护口袋、裤腿内侧、裤脚与车线比例
       z:0,vZ:0,           // Z 轴纵深：悬停向前弹出 / 其他向后退
       focus:0,vFocus:0};  // 光影焦点：-1 其他 / 0 默认侧挂 / 1 选中转正
     // 去黑底 + 裁透明边，让裤腰贴合夹子
@@ -2669,18 +2975,20 @@ function _fallbackCopy(text){
 
   function tick(){
     var settled=true;
+    var rackSpacing=getRackSpacing();
     nodes.forEach(function(n,i){
-      var targetX=n.baseX,targetScale=.94,targetRotY=-10,targetZ=0,targetFocus=0,zIndex=10+i;
+      n.baseX=n.slot*rackSpacing;
+      var targetX=n.baseX,targetScale=.94,targetRotY=0,targetZ=0,targetFocus=0,zIndex=10+i;
       if(activeIndex!==-1){
         var dist=i-activeIndex;
         if(dist===0){
-          // 抽出来看：向前弹出、放大、转正、打亮
-          targetScale=1.12;targetRotY=0;targetZ=90;targetFocus=1;zIndex=60;
+          // 抽出来看：以正面原图向前微弹、放大、打亮。禁止把正面裤图横向压缩成“纸片”。
+          targetScale=1.075;targetRotY=0;targetZ=64;targetFocus=1;zIndex=60;
         }else{
-          // 其余裤子后退、压暗、更侧，拉开前后层次
-          var dir=dist>0?1:-1,pushForce=115/Math.pow(Math.abs(dist),.55);
+          // 相邻衣架在横向轻让位，保持所有裤子正面结构不被拉扯或侧压。
+          var dir=dist>0?1:-1,pushForce=96/Math.pow(Math.abs(dist),.62);
           targetX=n.baseX+dir*pushForce;
-          targetScale=.9;targetRotY=-14;targetZ=-30;targetFocus=-1;zIndex=20-Math.abs(dist);
+          targetScale=.91;targetRotY=0;targetZ=-24;targetFocus=-1;zIndex=20-Math.abs(dist);
         }
       }
       n.vx=(n.vx+(targetX-n.x)*.11)*.76;n.x+=n.vx;
@@ -2708,8 +3016,8 @@ function _fallbackCopy(text){
       n.el.style.transform='translate3d('+n.x.toFixed(2)+'px,0,'+n.z.toFixed(1)+'px)';
       // 夹子的 translateZ(4px) 改由 CSS 固定，这里不再写 inline transform，避免覆盖
       n.hanger.style.transform='';
-      // 裤身只做轻微摆动与缩放，间距靠 CSS margin-top:6px 固定，不再单独 translateZ
-      n.body.style.transform='rotateY('+n.rotY.toFixed(2)+'deg) rotate('+n.swing.toFixed(2)+'deg) scale('+n.scale.toFixed(3)+')';
+      // 裤身只做悬挂回摆与缩放。没有可验证的侧面图时，不用 CSS rotateY 伪造厚度。
+      n.body.style.transform='rotate('+n.swing.toFixed(2)+'deg) scale('+n.scale.toFixed(3)+')';
       if(pos<.02){
         // 未选中：单层轻量阴影，避免鼠标划过时 GPU 合成飙高
         var sOff=6-2*neg,sY=12-4*neg,sBlur=14-4*neg,sAlpha=.16-.06*neg;
