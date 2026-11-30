@@ -2608,7 +2608,7 @@ function _fallbackCopy(text){
     loader.src=src;
   }
 
-  var count=RACK_PANTS.length,spacing=115,centerIndex=(count-1)/2,activeIndex=-1;
+  var count=RACK_PANTS.length,spacing=132,centerIndex=(count-1)/2,activeIndex=-1;
   var MAX_SWING=4; // 裤身摆动硬上限（度）
   var nodes=RACK_PANTS.map(function(pant,i){
     var el=document.createElement('div');
@@ -2619,7 +2619,7 @@ function _fallbackCopy(text){
     var node={el:el,hanger:el.querySelector('.pant-hanger'),body:el.querySelector('.pant-body-wrap'),
       baseX:(i-centerIndex)*spacing,x:(i-centerIndex)*spacing,vx:0,
       scale:.94,vScale:0,swing:0,vSwing:0,
-      rotY:-42,vRotY:0,   // 默认侧挂角度（绕世界 Y 轴）
+      rotY:-10,vRotY:0,   // 默认微侧（单张正面素材，角度过大会压成纸片）
       z:0,vZ:0,           // Z 轴纵深：悬停向前弹出 / 其他向后退
       focus:0,vFocus:0};  // 光影焦点：-1 其他 / 0 默认侧挂 / 1 选中转正
     // 去黑底 + 裁透明边，让裤腰贴合夹子
@@ -2652,7 +2652,7 @@ function _fallbackCopy(text){
 
   function tick(){
     nodes.forEach(function(n,i){
-      var targetX=n.baseX,targetScale=.94,targetRotY=-42,targetZ=0,targetFocus=0,zIndex=10+i;
+      var targetX=n.baseX,targetScale=.94,targetRotY=-10,targetZ=0,targetFocus=0,zIndex=10+i;
       if(activeIndex!==-1){
         var dist=i-activeIndex;
         if(dist===0){
@@ -2662,7 +2662,7 @@ function _fallbackCopy(text){
           // 其余裤子后退、压暗、更侧，拉开前后层次
           var dir=dist>0?1:-1,pushForce=115/Math.pow(Math.abs(dist),.55);
           targetX=n.baseX+dir*pushForce;
-          targetScale=.9;targetRotY=-46;targetZ=-30;targetFocus=-1;zIndex=20-Math.abs(dist);
+          targetScale=.9;targetRotY=-14;targetZ=-30;targetFocus=-1;zIndex=20-Math.abs(dist);
         }
       }
       n.vx=(n.vx+(targetX-n.x)*.11)*.76;n.x+=n.vx;
