@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>瀚客尔产品查询器 V2</title>
-<!-- BUILD_VER=3 rack-front-lock: PC 挂裤架取消 rotateY 压扁伪 3D，选中裤子始终使用原始正面素材；CSS/JS 均为内联，无外链可加 ?v=3。 -->
+<!-- BUILD_VER=5 pc-rack-v28-motion: PC 挂裤架使用 V28 低浮雕光影与安全前弧 Canvas 图集，取消 rotateY 压扁伪 3D；CSS/JS 均为内联，无外链可加 ?v=5。 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <style>
 :root{
@@ -744,6 +744,13 @@ body{
   .pant-body-wrap{position:relative;z-index:5;width:300px;height:500px;margin-top:6px;overflow:visible !important;display:flex;justify-content:center;align-items:flex-start;transform-origin:50% 0%;will-change:transform,filter}
   /* 强制按统一高度缩放：宽度随原图比例自适应，禁止 object-fit 二次压扁 */
   .pant-body-wrap img{height:100% !important;width:auto !important;max-width:none !important;object-fit:unset !important;object-position:top center;pointer-events:none;display:block}
+  /* V28 前弧多帧画布：只在图集加载成功后替换静态图，失败时保留原图。 */
+  .rack-motion-canvas{
+    position:absolute;top:0;left:50%;z-index:2;height:100% !important;width:auto !important;
+    aspect-ratio:320/360;display:none;pointer-events:none;transform:translateX(-50%);
+  }
+  .pant-body-wrap.motion-ready>img{opacity:0}
+  .pant-body-wrap.motion-ready>.rack-motion-canvas{display:block}
   .pant-info{
     position:absolute;top:556px;left:50%;transform:translate3d(-50%,8px,0);white-space:nowrap;
     opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s ease,top .3s ease;
@@ -1185,6 +1192,123 @@ body{
 @media(min-width:1880px){
   #results{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
 }
+
+/* 销量排名默认不参与手机端布局；仅在足够宽的 PC 右侧留白区域显示。 */
+.pc-catalog-shell{display:contents}
+.pc-sales-ranking{display:none}
+
+/* 超宽屏把右侧留白转成可用的销量快捷检索区，主商品区保持四列可读宽度。 */
+@media(min-width:2100px){
+  .pc-catalog-shell{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 286px;
+    gap:26px;
+    align-items:start;
+  }
+  .pc-catalog-main{min-width:0}
+  .pc-catalog-shell #results{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:20px;
+  }
+  .pc-sales-ranking{
+    display:block;
+    position:sticky;
+    top:96px;
+    max-height:calc(100vh - 116px);
+    overflow:auto;
+    border:1px solid rgba(15,23,42,.10);
+    border-radius:16px;
+    background:var(--ios-card);
+    box-shadow:0 8px 24px rgba(15,23,42,.07);
+  }
+  .pc-sales-ranking-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:15px 16px 13px;
+    border-bottom:1px solid var(--ios-separator);
+    color:var(--ios-text);
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:-.02em;
+  }
+  .pc-sales-ranking-note{
+    color:var(--ios-blue);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.14em;
+  }
+  .pc-sales-ranking-list{
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    margin:0;
+    padding:8px;
+    list-style:none;
+  }
+  .pc-sales-ranking-item{margin:0;padding:0}
+  .pc-sales-ranking-btn{
+    display:grid;
+    grid-template-columns:29px minmax(0,1fr);
+    gap:9px;
+    width:100%;
+    padding:9px 8px;
+    border:0;
+    border-radius:10px;
+    background:transparent;
+    color:var(--ios-text);
+    font:inherit;
+    text-align:left;
+    cursor:pointer;
+    transition:background .16s,transform .16s;
+  }
+  .pc-sales-ranking-btn:hover{
+    background:var(--ios-blue-light);
+    transform:translateX(-2px);
+  }
+  .pc-sales-ranking-btn:active{transform:translateX(0) scale(.99)}
+  .pc-sales-rank{
+    display:grid;
+    place-items:center;
+    width:25px;
+    height:25px;
+    border-radius:8px;
+    background:var(--ios-gray6);
+    color:var(--ios-text-sub);
+    font-size:12px;
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+  }
+  .pc-sales-ranking-item:nth-child(-n+3) .pc-sales-rank{
+    background:#e8f2ff;
+    color:var(--ios-blue);
+  }
+  .pc-sales-product{min-width:0}
+  .pc-sales-code{
+    display:block;
+    color:var(--ios-text);
+    font-size:14px;
+    font-weight:800;
+    line-height:1.25;
+  }
+  .pc-sales-name{
+    display:block;
+    overflow:hidden;
+    margin-top:2px;
+    color:var(--ios-text-sub);
+    font-size:11px;
+    line-height:1.3;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  [data-theme="dark"] .pc-sales-ranking{
+    border-color:#38383a;
+    box-shadow:0 8px 24px rgba(0,0,0,.28);
+  }
+  [data-theme="dark"] .pc-sales-ranking-item:nth-child(-n+3) .pc-sales-rank{
+    background:#1c2c4e;
+  }
+}
 </style>
 </head>
 <body>
@@ -1283,8 +1407,19 @@ body{
 </div>
 
 <div class="nav-area" id="navArea"></div>
-<div class="total-bar">共 <span class="total-num" id="totalCount">0</span> 款产品</div>
-<div id="results"></div>
+<div class="pc-catalog-shell">
+  <div class="pc-catalog-main">
+    <div class="total-bar">共 <span class="total-num" id="totalCount">0</span> 款产品</div>
+    <div id="results"></div>
+  </div>
+  <aside class="pc-sales-ranking" aria-label="销量排名">
+    <div class="pc-sales-ranking-head">
+      <span>销量排名</span>
+      <span class="pc-sales-ranking-note">TOP</span>
+    </div>
+    <ol class="pc-sales-ranking-list" id="pcSalesRankingList"></ol>
+  </aside>
+</div>
 </div>
 
 <button class="back-top" id="backTop" onclick="scrollTop()">↑</button>
@@ -1303,20 +1438,20 @@ body{
    ★ PC 挂裤架首屏配置（10 条主推裤，改这里即可换款/换图）★
    id    : 展示款号
    title : 展示卖点
-   img   : 图片路径（透明底 PNG 效果最好，放 dist/rack-images/）
+   img   : V28 低浮雕处理后的透明 WebP；原始 PNG 保留在 images/rack-*.png
    sn    : 点击后联动搜索的款号（对应查询器里的真实款号）
    ============================================================ */
 var RACK_PANTS=[
-  {id:'款01',title:'深炭灰小标直筒休闲裤',img:'images/rack-01.png',sn:'1125'},
-  {id:'款02',title:'米卡其垂感直筒长裤',  img:'images/rack-02.png',sn:'CZS-01'},
-  {id:'款03',title:'深灰机能解构工装裤',  img:'images/rack-03.png',sn:'3001'},
-  {id:'款04',title:'浅花灰抽绳直筒卫裤',  img:'images/rack-04.png',sn:'2501'},
-  {id:'款05',title:'灰绿重磅束脚卫裤',    img:'images/rack-05.png',sn:'677'},
-  {id:'款06',title:'纯黑垂感直筒休闲裤',  img:'images/rack-06.png',sn:'2513'},
-  {id:'款07',title:'浅米白重磅直筒卫裤',  img:'images/rack-07.png',sn:'2501'},
-  {id:'款08',title:'深紫机能解构工装裤',  img:'images/rack-08.png',sn:'3001'},
-  {id:'款09',title:'浅灰宽抽绳直筒卫裤',  img:'images/rack-09.png',sn:'557'},
-  {id:'款10',title:'浅燕麦灰直筒垂感卫裤',img:'images/rack-10.png',sn:'X240'}
+  {id:'款01',title:'深炭灰小标直筒休闲裤',img:'images/rack-relief/rack-01.webp',sn:'1125'},
+  {id:'款02',title:'米卡其垂感直筒长裤',  img:'images/rack-relief/rack-02.webp',sn:'CZS-01'},
+  {id:'款03',title:'深灰机能解构工装裤',  img:'images/rack-relief/rack-03.webp',sn:'3001'},
+  {id:'款04',title:'浅花灰抽绳直筒卫裤',  img:'images/rack-relief/rack-04.webp',sn:'2501'},
+  {id:'款05',title:'灰绿重磅束脚卫裤',    img:'images/rack-relief/rack-05.webp',sn:'677'},
+  {id:'款06',title:'纯黑垂感直筒休闲裤',  img:'images/rack-relief/rack-06.webp',sn:'2513'},
+  {id:'款07',title:'浅米白重磅直筒卫裤',  img:'images/rack-relief/rack-07.webp',sn:'2501'},
+  {id:'款08',title:'深紫机能解构工装裤',  img:'images/rack-relief/rack-08.webp',sn:'3001'},
+  {id:'款09',title:'浅灰宽抽绳直筒卫裤',  img:'images/rack-relief/rack-09.webp',sn:'557'},
+  {id:'款10',title:'浅燕麦灰直筒垂感卫裤',img:'images/rack-relief/rack-10.webp',sn:'X240'}
 ];
 
 var B64="W3sic24iOiAiNTA5IiwgInJlZ3VsYXIiOiB7Im5hbWUiOiBudWxsLCAiY29sb3JzIjogIum7keiJsiDmtYXngbAg5rex54GwIOWNoeWFtiIsICJzaXplcyI6ICJTLTVYTCIsICJmYWJyaWMiOiAiOTLogZrpha/nuqTnu7Q45rCo57q2IiwgInByaWNlIjogIjI2IiwgInN0b2NrIjogIuS4u+aOqDLkuIcrIiwgInVybCI6ICJodHRwczovL3Bhbi5iYWlkdS5jb20vcy8xam1hakVKeUN2U2NXbkRHazBQSUFPdz9wd2Q9MTExMSIsICJwd2QiOiBudWxsLCAiX3ByaWNlX3BhcnNlZCI6IHsic2luZ2xlX3ByaWNlIjogIjI2IiwgInNtYWxsX3ByaWNlIjogIiIsICJsYXJnZV9wcmljZSI6ICIiLCAiZGlzcGxheV90ZXh0IjogIjI2IiwgInNtYWxsX2xhYmVsIjogIiIsICJsYXJnZV9sYWJlbCI6ICIifX0sICJmaXJzdF9hZGRlZCI6ICIyMDI2LTA3LTA4IiwgImF1dHVtbl9uZXciOiBmYWxzZSwgImRpc2NvbnRpbnVlZCI6IGZhbHNlLCAiaW1nIjogImltYWdlcy81MDkuanBnIn0sIHsic24iOiAiNTE0IiwgInZhcmlhbnRzIjogWyI1MTTliqDnu5LvvIjmnInluLjop4TmrL7vvIkiLCAiNTE077yI5pyJ5Yqg57uS77yJIl0sICJyZWd1bGFyIjogeyJuYW1lIjogIuajieS6pOe7hzI1MOWFi+adn+iEmuWNq+ijpCIsICJjb2xvcnMiOiAi6buR6ImyIOa1heeBsCIsICJzaXplcyI6ICJNLTVYTCIsICJmYWJyaWMiOiAiNTDmo4k1MOiBmumFr+e6pOe7tCIsICJwcmljZSI6ICLluLjop4QzNSDliqDnu5I0MiIsICJzdG9jayI6ICLkuLvmjqgx5LiHKyIsICJ1cmwiOiAiaHR0cHM6Ly9wYW4uYmFpZHUuY29tL3MvMVR0QU15WkxadWsycDBEV21qWGN2d1E/cHdkPTExMTEiLCAicHdkIjogIjExMTEiLCAiX3ByaWNlX3BhcnNlZCI6IHsic2luZ2xlX3ByaWNlIjogIiIsICJzbWFsbF9wcmljZSI6ICIiLCAibGFyZ2VfcHJpY2UiOiAiIiwgImRpc3BsYXlfdGV4dCI6ICLluLjop4QzNSDliqDnu5I0MiIsICJzbWFsbF9sYWJlbCI6ICIiLCAibGFyZ2VfbGFiZWwiOiAiIn19LCAiZmxlZWNlIjogeyJuYW1lIjogIuWlpeS7o+WwlOe6r+ajieWkjeWQiOi2heaflDQwMOWFi+adn+iEmuijpCIsICJjb2xvcnMiOiAi6buR6ImyIOa1heeBsCIsICJzaXplcyI6ICJNLTVYTCIsICJmYWJyaWMiOiAi6Z2i77yaOTUl5qOJNSXmsKjnurYgICAgICAgICDlupXvvJo5NSXogZrpha/nuqTnu7Q1JeawqOe6tiIsICJwcmljZSI6ICLliqDnu5I0MiAg5bi46KeEMzUiLCAic3RvY2siOiAi5Li75o6oMeS4hysiLCAidXJsIjogImh0dHBzOi8vcGFuLmJhaWR1LmNvbS9zLzFBUGVNYzNkdXEtQTh4amZ5VEFJb2x3P3B3ZD0xMTExIiwgInB3ZCI6ICIxMTExIiwgIl9wcmljZV9wYXJzZWQiOiB7InNpbmdsZV9wcmljZSI6ICIiLCAic21hbGxfcHJpY2UiOiAiIiwgImxhcmdlX3ByaWNlIjogIiIsICJkaXNwbGF5X3RleHQiOiAi5Yqg57uSNDIgIOW4uOinhDM1IiwgInNtYWxsX2xhYmVsIjogIiIsICJsYXJnZV9sYWJlbCI6ICIifX0sICJmaXJzdF9hZGRlZCI6ICIyMDI2LTA2LTE3IiwgImF1dHVt"+
@@ -2831,6 +2966,40 @@ function _fallbackCopy(text){
       quickBtns[n].classList.toggle('active',quickBtns[n].getAttribute('data-pcnav')===(PC_ACTIVE_MAP[key]||''));
     }
   };
+
+  // --- 超宽屏右侧销量排名：按老板提供顺序展示，重复款号只保留首次排名 ---
+  var SALES_RANKING_INPUT=['1125','3010','609','660','609','2513','677','B402','X240','B301','3001','2513','2501','2809','2806','2518'];
+  var SALES_RANKING=SALES_RANKING_INPUT.filter(function(sn,index,list){
+    return list.indexOf(sn)===index;
+  });
+  function salesName(sn){
+    var product=findProduct(sn);
+    var detail=product&&(product.regular||product.fleece);
+    return detail&&detail.name?detail.name:'款号 '+sn;
+  }
+  function buildSalesRanking(){
+    var list=document.getElementById('pcSalesRankingList');
+    if(!list)return;
+    list.innerHTML=SALES_RANKING.map(function(sn,index){
+      return '<li class="pc-sales-ranking-item">'+
+        '<button class="pc-sales-ranking-btn" type="button" onclick="window._salesRankSearch(\''+esc(sn)+'\')" title="查询款号 '+esc(sn)+'">'+
+          '<span class="pc-sales-rank">'+(index+1)+'</span>'+
+          '<span class="pc-sales-product"><span class="pc-sales-code">'+esc(sn)+'</span>'+
+          '<span class="pc-sales-name">'+esc(salesName(sn))+'</span></span>'+
+        '</button>'+
+      '</li>';
+    }).join('');
+  }
+  window._salesRankSearch=function(sn){
+    window._navQ('全部');
+    var search=document.getElementById('searchBox'),pcSearch=document.getElementById('pcSearchBox');
+    if(search)search.value=sn;
+    if(pcSearch)pcSearch.value=sn;
+    doSearch();
+    var target=document.querySelector('.search-area')||document.getElementById('results');
+    if(target)window.scrollTo({top:target.getBoundingClientRect().top+window.pageYOffset-88,behavior:'smooth'});
+  };
+  buildSalesRanking();
 })();
 
 /* ===== PC 挂裤架首屏：弹簧物理引擎 + 联动搜索 ===== */
@@ -2913,6 +3082,34 @@ function _fallbackCopy(text){
     loader.src=src;
   }
 
+  /* ---- V28 前弧图集：只渲染 ±7.5° 的可验证正面区间 ----
+     没有真实侧/背面资料时，不扩展到大角度侧转，以免伪造口袋、裤腿和车线。 */
+  var RACK_MOTION={frames:16,columns:8,tileWidth:320,tileHeight:360};
+  function drawRackMotion(node,turn){
+    if(!node.motionReady||!node.motionCtx||!node.motionImage)return;
+    var normalized=clamp((turn+1)*.5,0,1);
+    var frame=Math.round(normalized*(RACK_MOTION.frames-1));
+    if(frame===node.motionFrame)return;
+    var sx=(frame%RACK_MOTION.columns)*RACK_MOTION.tileWidth;
+    var sy=Math.floor(frame/RACK_MOTION.columns)*RACK_MOTION.tileHeight;
+    node.motionCtx.clearRect(0,0,RACK_MOTION.tileWidth,RACK_MOTION.tileHeight);
+    node.motionCtx.drawImage(node.motionImage,sx,sy,RACK_MOTION.tileWidth,RACK_MOTION.tileHeight,
+      0,0,RACK_MOTION.tileWidth,RACK_MOTION.tileHeight);
+    node.motionFrame=frame;
+  }
+  function loadRackMotion(node,index){
+    if(!node.motionCanvas)return;
+    var atlas=new Image();
+    atlas.onload=function(){
+      node.motionImage=atlas;
+      node.motionReady=true;
+      node.body.classList.add('motion-ready');
+      drawRackMotion(node,node.turn);
+    };
+    atlas.onerror=function(){/* 图集失败保留已加载的静态正面图 */};
+    atlas.src='images/rack-motion/rack-'+String(index).padStart(2,'0')+'-front-arc.webp';
+  }
+
   var count=RACK_PANTS.length,centerIndex=(count-1)/2,activeIndex=-1;
   function getRackSpacing(){
     // 在 1024–1440px 桌面宽度内收紧十条裤子的横向间距，避免首尾裤脚被裁切；
@@ -2926,18 +3123,21 @@ function _fallbackCopy(text){
     var el=document.createElement('div');
     el.className='pant-item';
     el.innerHTML='<div class="pant-hanger"><div class="hanger-hook"></div><div class="hanger-bar"></div></div>'+
-      '<div class="pant-body-wrap"><img src="'+pant.img+'" alt="'+pant.id+'"></div>'+
+      '<div class="pant-body-wrap"><img src="'+pant.img+'" alt="'+pant.id+'"><canvas class="rack-motion-canvas" width="320" height="360" aria-hidden="true"></canvas></div>'+
       '<div class="pant-info"><span class="pant-code">'+pant.id+'</span><span class="pant-name">'+pant.title+'</span></div>';
     var node={el:el,hanger:el.querySelector('.pant-hanger'),body:el.querySelector('.pant-body-wrap'),
       slot:i-centerIndex,baseX:(i-centerIndex)*getRackSpacing(),x:(i-centerIndex)*getRackSpacing(),vx:0,
       scale:.94,vScale:0,swing:0,vSwing:0,
-      rotY:0,vRotY:0,     // 原图正面锁定：保护口袋、裤腿内侧、裤脚与车线比例
+      turn:-.38,vTurn:0,  // V28 前弧：默认微向左，悬停回到正面；不做大角度假侧转
       z:0,vZ:0,           // Z 轴纵深：悬停向前弹出 / 其他向后退
-      focus:0,vFocus:0};  // 光影焦点：-1 其他 / 0 默认侧挂 / 1 选中转正
+      focus:0,vFocus:0,
+      motionCanvas:el.querySelector('.rack-motion-canvas'),motionCtx:null,motionImage:null,motionReady:false,motionFrame:-1};
+    node.motionCtx=node.motionCanvas&&node.motionCanvas.getContext('2d');
     // 去黑底 + 裁透明边，让裤腰贴合夹子
     var pic=el.querySelector('.pant-body-wrap img');
     if(pic.complete&&pic.naturalWidth){processRackImage(pic,pant.img)}
     else{pic.addEventListener('load',function(){processRackImage(pic,pant.img)},{once:true})}
+    loadRackMotion(node,i+1);
     el.addEventListener('mouseenter',function(){
       startTick();
       activeIndex=i;node.vSwing+=(i<centerIndex?0.8:-0.8);
@@ -2978,17 +3178,17 @@ function _fallbackCopy(text){
     var rackSpacing=getRackSpacing();
     nodes.forEach(function(n,i){
       n.baseX=n.slot*rackSpacing;
-      var targetX=n.baseX,targetScale=.94,targetRotY=0,targetZ=0,targetFocus=0,zIndex=10+i;
+      var targetX=n.baseX,targetScale=.94,targetTurn=-.38,targetZ=0,targetFocus=0,zIndex=10+i;
       if(activeIndex!==-1){
         var dist=i-activeIndex;
         if(dist===0){
-          // 抽出来看：以正面原图向前微弹、放大、打亮。禁止把正面裤图横向压缩成“纸片”。
-          targetScale=1.075;targetRotY=0;targetZ=64;targetFocus=1;zIndex=60;
+          // 抽出来看：V28 图集转到正面，向前微弹、放大、打亮。
+          targetScale=1.075;targetTurn=0;targetZ=64;targetFocus=1;zIndex=60;
         }else{
-          // 相邻衣架在横向轻让位，保持所有裤子正面结构不被拉扯或侧压。
+          // 相邻衣架在横向轻让位，保持裤子只在安全前弧内变化。
           var dir=dist>0?1:-1,pushForce=96/Math.pow(Math.abs(dist),.62);
           targetX=n.baseX+dir*pushForce;
-          targetScale=.91;targetRotY=0;targetZ=-24;targetFocus=-1;zIndex=20-Math.abs(dist);
+          targetScale=.91;targetTurn=-.45;targetZ=-24;targetFocus=-1;zIndex=20-Math.abs(dist);
         }
       }
       n.vx=(n.vx+(targetX-n.x)*.11)*.76;n.x+=n.vx;
@@ -2997,13 +3197,13 @@ function _fallbackCopy(text){
       n.vSwing=(n.vSwing+(targetSwing-n.swing)*.08)*.84;n.swing+=n.vSwing;
       n.swing=clamp(n.swing,-MAX_SWING,MAX_SWING);
       n.vScale=(n.vScale+(targetScale-n.scale)*.1)*.7;n.scale+=n.vScale;
-      n.vRotY=(n.vRotY+(targetRotY-n.rotY)*.1)*.68;n.rotY+=n.vRotY;
+      n.vTurn=(n.vTurn+(targetTurn-n.turn)*.1)*.68;n.turn+=n.vTurn;
       n.vZ=(n.vZ+(targetZ-n.z)*.09)*.68;n.z+=n.vZ;
       n.vFocus=(n.vFocus+(targetFocus-n.focus)*.1)*.75;n.focus+=n.vFocus;
       // 位置/速度/角度全部趋近 0 时停下逐帧计算，鼠标移入再唤醒
-      if(Math.abs(n.vx)>.008||Math.abs(n.vRotY)>.008||Math.abs(n.vZ)>.008||
+      if(Math.abs(n.vx)>.008||Math.abs(n.vTurn)>.008||Math.abs(n.vZ)>.008||
          Math.abs(n.vSwing)>.008||Math.abs(n.vScale)>.001||Math.abs(n.vFocus)>.004||
-         Math.abs(targetX-n.x)>.05||Math.abs(targetRotY-n.rotY)>.05||
+         Math.abs(targetX-n.x)>.05||Math.abs(targetTurn-n.turn)>.002||
          Math.abs(targetZ-n.z)>.05||Math.abs(targetScale-n.scale)>.002)settled=false;
 
       // 光影插值：focus -1(其他) / 0(默认侧挂) / 1(选中转正)
@@ -3016,8 +3216,9 @@ function _fallbackCopy(text){
       n.el.style.transform='translate3d('+n.x.toFixed(2)+'px,0,'+n.z.toFixed(1)+'px)';
       // 夹子的 translateZ(4px) 改由 CSS 固定，这里不再写 inline transform，避免覆盖
       n.hanger.style.transform='';
-      // 裤身只做悬挂回摆与缩放。没有可验证的侧面图时，不用 CSS rotateY 伪造厚度。
+      // 裤身只做悬挂回摆与缩放；V28 图集负责安全前弧内的真实光影与微视差。
       n.body.style.transform='rotate('+n.swing.toFixed(2)+'deg) scale('+n.scale.toFixed(3)+')';
+      drawRackMotion(n,n.turn);
       if(pos<.02){
         // 未选中：单层轻量阴影，避免鼠标划过时 GPU 合成飙高
         var sOff=6-2*neg,sY=12-4*neg,sBlur=14-4*neg,sAlpha=.16-.06*neg;
