@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>瀚客尔产品查询器 V2</title>
+<!-- BUILD_VER=2 v2fix: 父级统一 translateZ / 夹子前置 4px / img 强制高度对齐。CSS/JS 均为内联，无外链可加 ?v=2；请用 ?v=2 访问本页绕过缓存。 -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <style>
 :root{
   --ios-bg:#f2f2f7;
@@ -728,7 +730,8 @@ body{
     display:flex;flex-direction:column;align-items:center;cursor:pointer;
     will-change:transform;transform-style:preserve-3d;
   }
-  .pant-hanger{position:relative;z-index:20;width:110px;height:34px;display:flex;flex-direction:column;align-items:center}
+  /* 夹子单独靠前 4px；Z 轴弹出统一由父级 .pant-item 承担，hanger 不再被 JS 覆盖 */
+  .pant-hanger{position:relative;z-index:20;width:110px;height:34px;display:flex;flex-direction:column;align-items:center;transform:translateZ(4px)}
   .hanger-hook{width:14px;height:22px;border:3px solid #969696;border-bottom:none;border-radius:10px 10px 0 0;margin-top:-10px;box-shadow:inset 0 1px 2px rgba(255,255,255,.6)}
   .hanger-bar{width:96px;height:6px;background:linear-gradient(180deg,#dcc8aa,#a68b64);border-radius:3px;position:relative;box-shadow:0 2px 5px rgba(0,0,0,.22)}
   .hanger-bar::before,.hanger-bar::after{
@@ -737,17 +740,19 @@ body{
   }
   .hanger-bar::before{left:11px}
   .hanger-bar::after{right:11px}
-  .pant-body-wrap{position:relative;z-index:5;width:300px;height:500px;margin-top:-4px;display:flex;justify-content:center;align-items:flex-start;transform-origin:50% 0%;will-change:transform,filter}
-  /* 统一按高度对齐：所有裤子裤脚齐平，宽度随原图比例自适应，不被固定宽度压扁 */
-  .pant-body-wrap img{height:100%;width:auto;max-width:none;object-fit:contain;object-position:top center;pointer-events:none;display:block}
+  /* margin-top:6px 让裤腰明确落在夹子下方，overflow:visible 防止放大后裤腰被裁掉 */
+  .pant-body-wrap{position:relative;z-index:5;width:300px;height:500px;margin-top:6px;overflow:visible !important;display:flex;justify-content:center;align-items:flex-start;transform-origin:50% 0%;will-change:transform,filter}
+  /* 强制按统一高度缩放：宽度随原图比例自适应，禁止 object-fit 二次压扁 */
+  .pant-body-wrap img{height:100% !important;width:auto !important;max-width:none !important;object-fit:unset !important;object-position:top center;pointer-events:none;display:block}
   .pant-info{
-    position:absolute;top:546px;left:50%;transform:translate3d(-50%,8px,0);white-space:nowrap;
+    position:absolute;top:556px;left:50%;transform:translate3d(-50%,8px,0);white-space:nowrap;
     opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s ease,top .3s ease;
     background:rgba(255,255,255,.94);padding:7px 18px;border-radius:999px;
     box-shadow:0 8px 22px rgba(0,0,0,.09);border:1px solid rgba(0,0,0,.06);
   }
   /* 选中时胶囊跟随裤身向前弹出，并下移到放大后的裤脚下方 */
-  .pant-item.is-active .pant-info{opacity:1;top:607px;transform:translate3d(-50%,0,95px)}
+  /* 父级已整体 translateZ(90)，胶囊只需贴前 4px；top 随 margin-top 增量下移 10px */
+  .pant-item.is-active .pant-info{opacity:1;top:617px;transform:translate3d(-50%,0,4px)}
   .pant-code{font-weight:700;font-size:14px;color:#111;margin-right:6px}
   .pant-name{font-size:12px;color:#555}
   .rack-footer{display:flex;flex-direction:column;align-items:center;padding-bottom:12px;z-index:20}
@@ -2699,12 +2704,12 @@ function _fallbackCopy(text){
       var contrast=f>0?lerp(1.06,1.02,pos):1.06;
       var base='brightness('+brightness.toFixed(3)+') contrast('+contrast.toFixed(3)+') ';
       n.el.style.zIndex=zIndex;
-      // 整条（含挂钩）只沿铁杆水平滑动，无旋转
-      n.el.style.transform='translate3d('+n.x.toFixed(2)+'px,0,0)';
-      // 夹子跟随裤身向前并同步下移，始终比裤身靠前 6px，夹在裤腰最前面
-      n.hanger.style.transform='translateY('+(pos*4).toFixed(1)+'px) translateZ('+(n.z+6).toFixed(1)+'px)';
-      // 悬停弹出时轻微下移，抵消透视造成的裤腰上顶，不顶到金属杆
-      n.body.style.transform='translateY('+(pos*4).toFixed(1)+'px) translateZ('+n.z.toFixed(1)+'px) rotateY('+n.rotY.toFixed(2)+'deg) rotate('+n.swing.toFixed(2)+'deg) scale('+n.scale.toFixed(3)+')';
+      // 父级 .pant-item 统一承担 Z 轴弹出：木架、夹子、裤身作为整体一起前移/后退，只沿铁杆水平滑动不旋转
+      n.el.style.transform='translate3d('+n.x.toFixed(2)+'px,0,'+n.z.toFixed(1)+'px)';
+      // 夹子的 translateZ(4px) 改由 CSS 固定，这里不再写 inline transform，避免覆盖
+      n.hanger.style.transform='';
+      // 裤身只做轻微摆动与缩放，间距靠 CSS margin-top:6px 固定，不再单独 translateZ
+      n.body.style.transform='rotateY('+n.rotY.toFixed(2)+'deg) rotate('+n.swing.toFixed(2)+'deg) scale('+n.scale.toFixed(3)+')';
       if(pos<.02){
         // 未选中：单层轻量阴影，避免鼠标划过时 GPU 合成飙高
         var sOff=6-2*neg,sY=12-4*neg,sBlur=14-4*neg,sAlpha=.16-.06*neg;
