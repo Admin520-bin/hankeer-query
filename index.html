@@ -1309,6 +1309,153 @@ body{
     background:#1c2c4e;
   }
 }
+
+/* ===== PC 精选款式轮播：替代不稳定的悬挂拉出效果 ===== */
+@media(min-width:1024px){
+  #hankeer-pc-rack.carousel-mode{
+    background:
+      radial-gradient(ellipse 58% 68% at 50% 8%,rgba(255,255,255,.97) 0%,rgba(253,251,246,.72) 43%,rgba(237,235,228,.18) 100%),
+      #efeee9;
+  }
+  #hankeer-pc-rack.carousel-mode .rack-rod,
+  #hankeer-pc-rack.carousel-mode .rack-items{display:none}
+  #hankeer-pc-rack.carousel-mode .rack-stage{
+    align-items:center;
+    padding:0 36px 20px;
+  }
+  #hankeer-pc-rack.carousel-mode .rack-stage::after{
+    left:25%;
+    right:25%;
+    bottom:7%;
+    height:58px;
+  }
+  .rack-carousel{
+    position:relative;
+    width:min(960px,78vw);
+    height:min(510px,66vh);
+    min-height:420px;
+    overflow:hidden;
+    border:1px solid rgba(20,28,40,.10);
+    border-radius:22px;
+    background:rgba(255,255,255,.60);
+    box-shadow:0 20px 50px rgba(22,29,38,.10),inset 0 1px 0 rgba(255,255,255,.82);
+  }
+  .rack-carousel-track{
+    display:flex;
+    width:100%;
+    height:100%;
+    transition:transform .52s cubic-bezier(.22,.78,.23,1);
+    will-change:transform;
+  }
+  .rack-carousel-slide{
+    position:relative;
+    display:flex;
+    flex:0 0 100%;
+    align-items:center;
+    justify-content:center;
+    height:100%;
+    padding:26px 80px 72px;
+    border:0;
+    background:
+      radial-gradient(ellipse 58% 60% at 50% 36%,rgba(255,255,255,.98),rgba(255,255,255,.06) 70%);
+    cursor:pointer;
+  }
+  .rack-carousel-slide:focus-visible{
+    outline:3px solid rgba(0,122,255,.35);
+    outline-offset:-6px;
+  }
+  .rack-carousel-image{
+    display:block;
+    width:auto;
+    height:min(370px,51vh);
+    max-width:68%;
+    object-fit:contain;
+    filter:drop-shadow(11px 19px 18px rgba(12,17,22,.20));
+    transition:transform .36s ease,filter .36s ease;
+  }
+  .rack-carousel-slide:hover .rack-carousel-image{
+    transform:translateY(-4px) scale(1.018);
+    filter:drop-shadow(13px 24px 22px rgba(12,17,22,.23));
+  }
+  .rack-carousel-caption{
+    position:absolute;
+    left:50%;
+    bottom:22px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    transform:translateX(-50%);
+    padding:8px 16px;
+    border:1px solid rgba(20,28,40,.09);
+    border-radius:999px;
+    background:rgba(255,255,255,.88);
+    box-shadow:0 8px 18px rgba(15,23,42,.08);
+    color:#222;
+    white-space:nowrap;
+  }
+  .rack-carousel-code{font-size:14px;font-weight:800}
+  .rack-carousel-name{
+    max-width:330px;
+    overflow:hidden;
+    color:#5f5f63;
+    font-size:12px;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .rack-carousel-arrow{
+    position:absolute;
+    top:50%;
+    z-index:3;
+    display:grid;
+    place-items:center;
+    width:42px;
+    height:42px;
+    margin-top:-21px;
+    border:1px solid rgba(20,28,40,.12);
+    border-radius:50%;
+    background:rgba(255,255,255,.88);
+    box-shadow:0 7px 16px rgba(15,23,42,.12);
+    color:#1f2937;
+    cursor:pointer;
+    font-size:26px;
+    line-height:1;
+    transition:transform .16s,background .16s;
+  }
+  .rack-carousel-arrow:hover{background:#fff;transform:scale(1.06)}
+  .rack-carousel-arrow:active{transform:scale(.96)}
+  .rack-carousel-prev{left:22px}
+  .rack-carousel-next{right:22px}
+  .rack-carousel-dots{
+    position:absolute;
+    right:26px;
+    bottom:28px;
+    z-index:3;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .rack-carousel-dot{
+    width:7px;
+    height:7px;
+    padding:0;
+    border:0;
+    border-radius:999px;
+    background:#c3c1ba;
+    cursor:pointer;
+    transition:width .2s,background .2s;
+  }
+  .rack-carousel-dot.active{width:22px;background:#1f2937}
+  .rack-carousel-status{
+    position:absolute;
+    left:26px;
+    top:22px;
+    z-index:3;
+    color:#77736b;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.14em;
+  }
+}
 </style>
 </head>
 <body>
@@ -1326,6 +1473,7 @@ body{
   <div class="rack-stage">
     <div class="rack-rod"></div>
     <div class="rack-items" id="rackItemsContainer"></div>
+    <section class="rack-carousel" id="rackCarousel" aria-label="精选裤装轮播"></section>
   </div>
   <footer class="rack-footer">
     <button class="rack-cta-btn" onclick="window._rackScroll()">浏览全部款式 ↓</button>
@@ -3004,6 +3152,70 @@ function _fallbackCopy(text){
 
 /* ===== PC 挂裤架首屏：弹簧物理引擎 + 联动搜索 ===== */
 (function initRack(){
+  /* 当前展示素材没有可验真的侧/背面资料。使用稳定的精选轮播，避免悬停时
+     单品脱离衣架或被放大失真；点击仍直接联动真实款号搜索。 */
+  var carousel=document.getElementById('rackCarousel');
+  if(carousel&&typeof RACK_PANTS!=='undefined'&&RACK_PANTS.length){
+    var rackSection=document.getElementById('hankeer-pc-rack');
+    if(rackSection)rackSection.classList.add('carousel-mode');
+    var carouselIndex=0,carouselTimer=0;
+    window._rackScroll=function(){
+      var target=document.querySelector('.search-area')||document.querySelector('.container')||document.body;
+      window.scrollTo({top:target.getBoundingClientRect().top+window.pageYOffset-90,behavior:'smooth'});
+    };
+    function openRackProduct(index){
+      var pant=RACK_PANTS[index],sn=pant.sn||pant.id;
+      window._navQ('全部');
+      var search=document.getElementById('searchBox'),pcSearch=document.getElementById('pcSearchBox');
+      if(search)search.value=sn;
+      if(pcSearch)pcSearch.value=sn;
+      doSearch();
+      window._rackScroll();
+    }
+    carousel.innerHTML=
+      '<div class="rack-carousel-status">精选款式</div>'+
+      '<button class="rack-carousel-arrow rack-carousel-prev" type="button" aria-label="上一款">‹</button>'+
+      '<div class="rack-carousel-track">'+RACK_PANTS.map(function(pant,index){
+        return '<button class="rack-carousel-slide" type="button" data-rack-slide="'+index+'" aria-label="查看 '+esc(pant.id)+' '+esc(pant.title)+'">'+
+          '<img class="rack-carousel-image" src="'+esc(pant.img)+'" alt="'+esc(pant.title)+'">'+
+          '<span class="rack-carousel-caption"><span class="rack-carousel-code">'+esc(pant.id)+'</span><span class="rack-carousel-name">'+esc(pant.title)+'</span></span>'+
+        '</button>';
+      }).join('')+'</div>'+
+      '<button class="rack-carousel-arrow rack-carousel-next" type="button" aria-label="下一款">›</button>'+
+      '<div class="rack-carousel-dots">'+RACK_PANTS.map(function(_,index){
+        return '<button class="rack-carousel-dot'+(index===0?' active':'')+'" type="button" data-rack-dot="'+index+'" aria-label="切换到第 '+(index+1)+' 款"></button>';
+      }).join('')+'</div>';
+    var track=carousel.querySelector('.rack-carousel-track');
+    var dots=carousel.querySelectorAll('.rack-carousel-dot');
+    function setCarousel(index){
+      carouselIndex=(index+RACK_PANTS.length)%RACK_PANTS.length;
+      track.style.transform='translateX(-'+(carouselIndex*100)+'%)';
+      for(var i=0;i<dots.length;i++)dots[i].classList.toggle('active',i===carouselIndex);
+    }
+    function startCarouselTimer(){
+      if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      clearInterval(carouselTimer);
+      carouselTimer=setInterval(function(){setCarousel(carouselIndex+1)},6200);
+    }
+    carousel.querySelector('.rack-carousel-prev').addEventListener('click',function(){setCarousel(carouselIndex-1);startCarouselTimer()});
+    carousel.querySelector('.rack-carousel-next').addEventListener('click',function(){setCarousel(carouselIndex+1);startCarouselTimer()});
+    for(var dotIndex=0;dotIndex<dots.length;dotIndex++){
+      (function(dot){
+        dot.addEventListener('click',function(){setCarousel(parseInt(dot.getAttribute('data-rack-dot'),10));startCarouselTimer()});
+      })(dots[dotIndex]);
+    }
+    var slides=carousel.querySelectorAll('.rack-carousel-slide');
+    for(var slideIndex=0;slideIndex<slides.length;slideIndex++){
+      (function(slide){
+        slide.addEventListener('click',function(){openRackProduct(parseInt(slide.getAttribute('data-rack-slide'),10))});
+      })(slides[slideIndex]);
+    }
+    carousel.addEventListener('mouseenter',function(){clearInterval(carouselTimer)});
+    carousel.addEventListener('mouseleave',startCarouselTimer);
+    startCarouselTimer();
+    return;
+  }
+
   var container=document.getElementById('rackItemsContainer');
   if(!container||typeof RACK_PANTS==='undefined'||!RACK_PANTS.length)return;
 
