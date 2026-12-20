@@ -812,6 +812,18 @@ body{
   .rank-dots{display:flex;gap:10px;justify-content:center;align-items:center;padding:14px 0 2px;z-index:20}
   .rank-dot{width:9px;height:9px;border-radius:50%;background:#c9c4b8;cursor:pointer;transition:all .25s}
   .rank-dot.active{background:#1a1a1a;transform:scale(1.4)}
+  /* 客户须知屏 */
+  .rank-notice-page{display:flex;align-items:center;justify-content:center}
+  .rank-notice-card{
+    background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:16px;
+    padding:22px 30px 26px;box-shadow:0 10px 30px rgba(0,0,0,.07);
+    display:flex;flex-direction:column;align-items:center;max-width:760px;width:100%;
+  }
+  .rank-notice-title{
+    font-family:Georgia,"Times New Roman",serif;font-size:20px;font-style:italic;
+    letter-spacing:4px;color:#1a1a1a;margin-bottom:14px;
+  }
+  .rank-notice-card img{width:100%;max-width:680px;height:auto;display:block;border-radius:6px}
 
   .rack-footer{display:flex;flex-direction:column;align-items:center;padding-bottom:12px;z-index:20}
   .rack-cta-btn{
@@ -2633,12 +2645,14 @@ function _fallbackCopy(text){
   if(!track||!dotsBox||typeof RANK_CONFIG==='undefined'||!RANK_CONFIG.length)return;
 
   var PAGE_SIZE=5;
-  var pageCount=Math.ceil(RANK_CONFIG.length/PAGE_SIZE);
+  var rankPages=Math.ceil(RANK_CONFIG.length/PAGE_SIZE);
+  var hasNotice=true;                       // 是否附加「客户须知」屏
+  var pageCount=rankPages+(hasNotice?1:0);  // 总屏数
   var curPage=0,autoTimer=null;
 
   // 渲染榜单卡片
   var html='';
-  for(var pg=0;pg<pageCount;pg++){
+  for(var pg=0;pg<rankPages;pg++){
     html+='<div class="rank-page">';
     for(var i=pg*PAGE_SIZE;i<Math.min((pg+1)*PAGE_SIZE,RANK_CONFIG.length);i++){
       var it=RANK_CONFIG[i],rank=i+1;
@@ -2650,6 +2664,13 @@ function _fallbackCopy(text){
         '</div>';
     }
     html+='</div>';
+  }
+  // 客户须知屏
+  if(hasNotice){
+    html+='<div class="rank-page rank-notice-page"><div class="rank-notice-card">'+
+      '<div class="rank-notice-title">客户须知</div>'+
+      '<img src="images/notice.png" alt="客户须知">'+
+      '</div></div>';
   }
   track.innerHTML=html;
 
